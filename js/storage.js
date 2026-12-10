@@ -1,0 +1,90 @@
+/* =========================================================
+   Úložiště — pouze localStorage
+   ========================================================= */
+window.HEKATE = window.HEKATE || {};
+
+HEKATE.Save = (function () {
+  const KEY = "hekate.save.v1";
+
+  function empty() {
+    return {
+      version: 1,
+      profile: null,          // { name, avatar }
+      current: 1,             // nejvyšší odemčená úroveň
+      completed: {},          // { [id]: { attempts, hintsUsed, finishedAt } }
+      attempts: {},           // { [id]: počet ověření }
+      hints: {},              // { [id]: počet odhalených nápověd }
+      code: {}                // { [id]: rozepsaný kód }
+    };
+  }
+
+  let data = load();
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return empty();
+      return Object.assign(empty(), JSON.parse(raw));
+    } catch (e) {
+      console.warn("Uložená data jsou poškozená, začínám znovu.", e);
+      return empty();
+    }
+  }
+
+  function persist() {
+    try { localStorage.setItem(KEY, JSON.stringify(data)); }
+    catch (e) { console.warn("Nelze uložit postup:", e); }
+  }
+
+  return {
+    get profile() { return data.profile; },
+    setProfile(name, avatar) { data.profile = { name, avatar }; persist(); },
+
+    get current() { return data.current; },
+    isCompleted(id) { return !!data.completed[id]; },
+    isUnlocked(id) { return id <= data.current; },
+    completedCount() { return Object.keys(data.completed).length; },
+
+    complete(id) {
+      if (!data.completed[id]) {
+        data.completed[id] = {
+          attempts: data.attempts[id] || 1,
+          hintsUsed: data.hints[id] || 0,
+          finishedAt: new Date().toISOString()
+        };
+      }
+      if (data.current === id) data.current = id + 1;
+      persist();
+      return data.completed[id];
+    },
+
+    addAttempt(id) { data.attempts[id] = (data.attempts[id] || 0) + 1; persist(); return data.attempts[id]; },
+    getAttempts(id) { return data.attempts[id] || 0; },
+
+    getHints(id) { return data.hints[id] || 0; },
+    revealHint(id) { data.hints[id] = (data.hints[id] || 0) + 1; persist(); return data.hints[id]; },
+
+    getCode(id) { return data.code[id]; },
+    setCode(id, code) { data.code[id] = code; persist(); },
+    clearCode(id) { delete data.code[id]; persist(); },
+
+    reset() { data = empty(); persist(); },
+
+    /* ---------- export / import postupu (soubor .json) ---------- */
+    exportData() {
+      return Object.assign({ game: "HEKATE", exportedAt: new Date().toISOString() }, data);
+    },
+
+    importData(obj) {
+      if (!obj || obj.game !== "HEKATE" || typeof obj !== "object")
+        throw new Error("Soubor neobsahuje uložený postup hry Hekaté.");
+      if (!obj.profile || typeof obj.profile.name !== "string")
+        throw new Error("V souboru chybí profil kapitána.");
+      const fresh = empty();
+      for (const k of Object.keys(fresh)) if (k in obj) fresh[k] = obj[k];
+      fresh.current = Math.max(1, parseInt(fresh.current, 10) || 1);
+      data = fresh;
+      persist();
+    }
+  };
+})();
