@@ -57,9 +57,35 @@ Pak otevři `http://localhost:8123`.
 | Vrátit původní kód | ↺ Původní kód | |
 | Zobrazit celou loď / přejít na jiný systém | ⌖ Celá loď | |
 | Zvuk zapnout / vypnout | 🔊 v horní liště | |
+| Lodní deník | 📜 v horní liště | `↑` `↓` mezi záznamy, `Esc` zavře |
+| Odznaky | 🏅 v horní liště | |
+| Pískoviště (volný Python) | 🧪 v horní liště | `Ctrl+Enter` spustí, `Esc` zavře |
 | Skrýt / zobrazit panel se systémem | ▴ Skrýt | |
 
 U každého systému najdeš záložky **Hlášení závady**, **Kodex** (výklad učiva), **Úkol** a **Nápověda**. Nápovědy se odkrývají postupně a poslední z nich obsahuje řešení.
+
+### Odznaky
+
+Za pokrok a dobré návyky získává kapitán **odznaky** (🏅 v horní liště, celkem 16). Jsou ve dvou skupinách:
+
+- **Cesta lodí:** milníky osnovy, například základy Pythonu, cykly, funkce, OOP a celá hra.
+- **Dovednosti a přístup:**
+  - oprava na první pokus a série tří takových oprav;
+  - opravy bez nápovědy;
+  - vytrvalost (oprava po 5 a více pokusech);
+  - pět různých druhů chyb („chyba je učitel“);
+  - dobře položené dotazy na Métis;
+  - pískoviště, lodní deník a export postupu.
+
+Nový odznak se ohlásí oznámením vlevo dole. Odznaky se ukládají s postupem a přenášejí exportem.
+
+### Pískoviště
+
+**Pískoviště** (🧪 v horní liště) je volný Python mimo opravy lodi: nic se nehodnotí ani nepočítá do pokusů. Má vlastní editor, terminál s vysvětlením chyb a nabídku **ukázek** ke všem pojmům ze hry (od `print()` po dědičnost), které lze upravovat. Kód se v pískovišti průběžně ukládá.
+
+### Lodní deník
+
+Po každé opravě systému se v **lodním deníku** (📜 v horní liště) obnoví jeden záznam kapitána. Všech 21 záznamů dohromady vypráví příběh plavby: probuzení, poslední zprávu ze Země, postupné „uzdravování“ palubní AI Métis a přistání v Údolí Lété. Zatím neobnovené záznamy jsou poškozené.
 
 ### Métis – palubní AI
 
@@ -69,7 +95,13 @@ Místo nápovědy se můžeš zeptat palubní umělé inteligence **Métis** (Μ
 - **Konkrétnost** – čeho se týká (úkol, řádek, proměnná, pojem),
 - **Cíl** – co chceš (vysvětlit, najít chybu, poradit další krok).
 
-Pod každým dotazem uvidíš, které části se povedly. Métis není skutečný jazykový model: běží offline a nic nikam neposílá.
+Pod každým dotazem uvidíš, které části se povedly.
+
+Métis si **pamatuje rozhovor**. Na doplňující otázku jako „a co dál?“, „nerozumím“, „proč?“ nebo „pořád to nejde“ naváže na předchozí odpověď. Program přitom znovu prověří, a když se hráč netrefí ani napodruhé, přidává postupně víc pomoci (stále bez hotového řešení). Doplňující otázka přebírá kontext i konkrétnost z rozhovoru, a proto ji Métis označí „navazuje“.
+
+Métis také zná **typické omyly** každého levelu, například `celkem = 0` uvnitř cyklu, `2 ^ 10` místo mocniny, `/` místo `//`, chybějící `self` nebo `return` uvnitř cyklu. Po spuštění programu prohlédne kód. Když v něm takový omyl najde, upozorní bublinou ještě dřív, než hráč klikne na Opravit systém, a cíleně se k němu vrátí i v odpovědích.
+
+Métis není skutečný jazykový model: běží offline a nic nikam neposílá.
 
 ## Pro vývojáře
 

@@ -30,12 +30,23 @@ js/
   intro-anim.js     – úvodní animace (~5 s): loď odlétá hlubokým vesmírem; lze přeskočit
   intro-sound.js    – zvuky animace syntetizované přes Web Audio (bez souborů); ztlumení se pamatuje v localStorage („hekate.sound“)
   ambient-sound.js  – zvuky lodi na pozadí během hry (hukot, ventilace, pípání přístrojů, dunění z dálky, vesmírné tóny); tlačítko 🔊 v horní liště, sdílí volbu „hekate.sound“
+  sfx.js            – zvuky herních událostí (oprava, chyba, neprošlá diagnostika, psaní, Métis, deník, finále);
+                      syntetizované, řídí se stejným přepínačem zvuku „hekate.sound“
+  logbook-data.js   – 21 záznamů lodního deníku (záznam N se odemkne opravou systému N)
+  logbook.js        – okno lodního deníku: seznam záznamů, „poškozené“ zamčené záznamy, nový záznam se vypisuje
+                      jako z dálnopisu; přečtené záznamy se ukládají (logRead) a jsou součástí exportu
+  badges.js         – 16 odznaků (osnova + dovednosti); podmínky se počítají z uloženého postupu,
+                      nové se ohlásí oznámením vlevo dole; okno se seznamem
+  sandbox.js        – pískoviště: volný Python s vlastním editorem a terminálem, ukázky k osnově,
+                      kód se ukládá do profilu (sandbox)
   python-engine.js  – načtení Pyodide, běh kódu, zachycení výstupu, limit kroků, české vysvětlení chyb, REPL
   metis.js          – palubní AI Métis (předstíraná, offline): rozpozná typ dotazu, ohodnotí jeho kvalitu
                       (kontext / konkrétnost / cíl), potichu prověří kód hráče a složí odpověď; nikdy nedá řešení.
                       Plovoucí avatar vpravo dole, nemodální dialog (lze přetáhnout), bublina po opakovaných chybách
   metis-face.js     – obličej Métis v CRT kvalitě: SVG kresba → malý rastr → dithering → svítící body s řádkováním;
                       mrká, při odpovědi hýbe ústy, občas zarušení
+  metis-mistakes.js – katalog typických omylů (obecné + pro každý z 21 levelů): statická kontrola kódu
+                      bez spuštění; vrací řádek, číslo úkolu a návodnou poznámku (nikdy řešení)
   metis-data.js     – znalosti Métis: slovník pojmů (vysvětlení + příklad) a ke každému úkolu všech 21 levelů
                       jedna navádějící otázka; nový level = přidat položku do LEVELS
   levels/

@@ -55,7 +55,12 @@
         <span id="hull-text" class="hull-text">0 / 21</span>
       </div>
 
-      <button id="btn-sound" class="sound-toggle" type="button" title="Zvuky lodi zapnout / vypnout"></button>
+      <div class="top-tools">
+        <button id="btn-badges" class="sound-toggle badges-toggle" type="button" title="Odznaky" aria-label="Odznaky">🏅<span class="badge-count">0</span></button>
+        <button id="btn-sandbox" class="sound-toggle" type="button" title="Pískoviště – volný Python" aria-label="Pískoviště">🧪</button>
+        <button id="btn-log" class="sound-toggle log-toggle" type="button" title="Lodní deník" aria-label="Lodní deník">📜<span id="log-badge" class="log-badge hidden"></span></button>
+        <button id="btn-sound" class="sound-toggle" type="button" title="Zvuky lodi zapnout / vypnout"></button>
+      </div>
 
       <div class="crew">
         <div id="crew-avatar" class="crew-avatar"></div>
@@ -193,10 +198,16 @@
   <script src="js/system-views.js"></script>
   <script src="js/intro-sound.js"></script>
   <script src="js/ambient-sound.js"></script>
+  <script src="js/sfx.js"></script>
+  <script src="js/logbook-data.js"></script>
+  <script src="js/logbook.js"></script>
+  <script src="js/badges.js"></script>
+  <script src="js/sandbox.js"></script>
   <script src="js/intro-anim.js"></script>
   <script src="js/python-engine.js"></script>
   <script src="js/metis-data.js"></script>
   <script src="js/metis-face.js"></script>
+  <script src="js/metis-mistakes.js"></script>
   <script src="js/metis.js"></script>
   <script src="js/game.js"></script>
 </body>

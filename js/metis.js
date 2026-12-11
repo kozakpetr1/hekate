@@ -20,6 +20,8 @@ HEKATE.Metis = (function () {
   let ctx = null;           // { getCode, isCompleted, onAsk, getAsked }
   let level = null;
   const history = {};       // { [levelId]: [ {who, html, q?} ] }
+  const memo = {};          // paměť konverzace: { [levelId]: { kind, task, g, err, line, m, step } }
+  const announced = {};     // už ohlášené typické omyly: { [levelId]: Set }
   let busy = false;
 
   /* ================= text ================= */
@@ -93,14 +95,26 @@ HEKATE.Metis = (function () {
   function analyze() {
     if (!HEKATE.Py || !HEKATE.Py.ready()) return { state: "notready" };
     const code = ctx.getCode();
+    const mistakes = mistakesIn(code);
     const res = HEKATE.Py.run(code);
     if (res.error) {
       const ln = res.error.line;
-      return { state: "error", err: res.error, line: ln, lineText: ln ? (code.split("\n")[ln - 1] || "").trim() : "" };
+      return { state: "error", err: res.error, line: ln, lineText: ln ? (code.split("\n")[ln - 1] || "").trim() : "", mistakes };
     }
     const chk = HEKATE.Py.check(level.check);
-    if (chk.passed) return { state: "passed" };
-    return { state: "fail", msg: chk.message, task: chk.task || null };
+    if (chk.passed) return { state: "passed", mistakes: [] };
+    return { state: "fail", msg: chk.message, task: chk.task || null, mistakes };
+  }
+  const mistakesIn = code => HEKATE.MetisMistakes ? HEKATE.MetisMistakes.detect(level.id, code || "") : [];
+
+  /* ================= typické omyly ================= */
+  /** Omyl na daném řádku, jinak omyl k danému úkolu (nebo null). */
+  function pickMistake(a, task, line) {
+    const ms = (a && a.mistakes) || [];
+    return (line && ms.find(m => m.line === line)) || (task && ms.find(m => m.task === task)) || null;
+  }
+  function mistakeHtml(m, detailed) {
+    return `<div class="m-mistake"><p>🔍 Na řádku <b>${m.line}</b> vidím častý omyl: ${m.say}</p>${detailed && m.lineText ? pre(m.lineText) : ""}</div>`;
   }
 
   /* ================= odpovědi ================= */
@@ -123,7 +137,9 @@ HEKATE.Metis = (function () {
     if (!q.konkretni) missing.push("<b>Konkrétnost</b> – čeho se dotaz týká? Číslo úkolu, řádek, jméno proměnné nebo pojem.");
     if (!q.cil) missing.push("<b>Cíl</b> – co ode mě chceš? Vysvětlit, najít chybu, poradit další krok?");
     let crumb = "";
-    if (q.score === 1) {
+    if (q.score === 1 && a.mistakes && a.mistakes.length) {
+      crumb = `<p>Zachytila jsem jen útržek: na řádku <b>${a.mistakes[0].line}</b> vidím něco podezřelého.</p>`;
+    } else if (q.score === 1) {
       if (a.state === "error") crumb = `<p>Zachytila jsem jen útržek: program padá${a.line ? ` na řádku <b>${a.line}</b>` : ""}.</p>`;
       else if (a.state === "fail" && a.task) crumb = `<p>Zachytila jsem jen útržek: problém je někde v <b>úkolu ${a.task}</b>.</p>`;
       else if (a.state === "passed") crumb = `<p>Zachytila jsem jen útržek: program vypadá funkčně.</p>`;
@@ -142,10 +158,12 @@ HEKATE.Metis = (function () {
         : `<p>Ptáš se na řádek ${userLine}, ale program teď padá na řádku ${a.line}. Začni tím.</p>`;
     }
     h += `<p>${HEKATE.Py.explain(e)}</p>`;
+    const em = q.score >= 2 && pickMistake(a, null, a.line);
+    if (em) h += mistakeHtml(em, q.score >= 3);
     const gid = { NameError: "nameerror", SyntaxError: "syntaxerror", IndentationError: "indentationerror", TypeError: "typeerror",
       ValueError: "valueerror", IndexError: "indexerror", KeyError: "keyerror", AttributeError: "attributeerror",
       ZeroDivisionError: "zerodivision", StepLimit: "nekonecny" }[e.type];
-    if (q.score >= 3 && a.lineText) {
+    if (q.score >= 3 && a.lineText && !em) {
       h += `<p>Podívej se na ten řádek pozorně, znak po znaku:</p>${pre(a.lineText)}`;
       if (e.message && e.type !== "StepLimit") h += `<p class="m-dim">Původní hláška Pythonu: <code>${esc(e.message)}</code></p>`;
       h += `<p>Co na něm Python nemůže pochopit? Porovnej ho s příkladem v Kodexu.</p>`;
@@ -169,6 +187,8 @@ HEKATE.Metis = (function () {
     else if (explicit && a.state === "passed")
       h += `<p>Podle diagnostiky je celý program v pořádku, takže i úkol ${n} ✓.</p>`;
     h += `<p><b>Úkol ${n}:</b> ${t ? t.q : "Přečti si zadání v záložce Úkol a rozděl ho na menší kroky."}</p>`;
+    const tm = q.score >= 2 && pickMistake(a, n);
+    if (tm) h += mistakeHtml(tm, q.score >= 3);
     if (q.score >= 3) {
       if (a.state === "fail" && a.task === n) h += `<p>Diagnostika lodi k tomu hlásí: <i>${esc(a.msg)}</i></p>`;
       const g = t && concept(t.c[0]);
@@ -189,6 +209,7 @@ HEKATE.Metis = (function () {
     const t = a.task || 1;
     let h = `<p>Program běží bez pádu, ale ${a.task ? `<b>úkol ${a.task}</b> ještě není hotový` : "diagnostika s ním ještě není spokojená"}.</p>`;
     if (!a.task && q.score >= 3) h += `<p>Diagnostika lodi hlásí: <i>${esc(a.msg)}</i></p>`;
+    if (!a.task && q.score >= 2 && a.mistakes && a.mistakes.length) h += mistakeHtml(a.mistakes[0], q.score >= 3);
     return h + taskReply(q, a, t, false);
   }
 
@@ -208,6 +229,125 @@ HEKATE.Metis = (function () {
     <p>Čím lepší dotaz, tím přesněji odpovím. Pod každou tvou zprávou uvidíš, které části se ti povedly.</p>
     <p class="m-try">Slabý dotaz: <i>„nefunguje to“</i><br>Dobrý dotaz: <i>„Na řádku 6 mi terminál hlásí NameError. Co znamená a co mám zkontrolovat?“</i></p>`;
 
+  /* ================= paměť konverzace (doplňující otázky) ================= */
+  function followKind(n, toks) {
+    if (/\bproc\b|\bk cemu\b|\bnac\b/.test(n)) return "why";
+    if (/priklad|\bukaz/.test(n)) return "example";
+    if (/nerozum|nechap|jak to myslis|co tim myslis|jinak|jednodus|podrobn|\bvic\b|\bvice\b|\bjeste\b|nevim jak|znovu/.test(n)) return "more";
+    if (/\bporad\b|\bfurt\b|\bstale\b|stejne|\bzase\b|nefung|nejde|nepomohl|nic se nezmenil/.test(n)) return "still";
+    if (/\b(co|a|jak) (dal|ted|pak|potom)\b|dalsi krok|^a dal|^dal\b|mam to|uz to mam|hotovo|hotov|opravil|zkusil|udelal|zmenil|upravil|^a ted/.test(n)) return "next";
+    if (toks.length <= 3 && /^(a|ok|okay|dobre|jasne|aha|tak)\b/.test(n)) return "next";
+    return null;
+  }
+
+  function remember(m) { memo[level.id] = Object.assign({ step: 0 }, m); }
+
+  /** Odpověď na doplňující otázku – naváže na předchozí téma a postupně přidává víc pomoci. */
+  function followUp(kind, mem, q) {
+    mem.step++;
+    const hint = `<p class="m-dim">Kdyby ani tohle nestačilo: v záložce <b>Nápověda</b> jsou karty, které tě posunou (hotové řešení je až poslední).</p>`;
+
+    if (mem.kind === "concept") {
+      const g = concept(mem.g);
+      if (kind === "why") return conceptReply({ score: 2 }, g) + `<p>Bez toho by sis musel všechno psát ručně a program by nefungoval pro jiné hodnoty.</p>`;
+      if (kind === "example" || kind === "more")
+        return `<p>Zkusím to jinak. Projdi si příklad <b>řádek po řádku</b> a u každého si řekni, co udělá:</p>${pre(g.e)}
+          <p>Nejlíp se to naučíš, když si ho pustíš v 🧪 <b>Pískovišti</b> a změníš v něm jedno číslo nebo slovo. Podrobný výklad je v záložce <b>Kodex</b>.</p>`
+          + chips(levelData().flatMap(t => t.c).filter((id, i, arr) => id !== g.id && arr.indexOf(id) === i).slice(0, 4));
+      // next / still → kde to použít
+      const a = analyze();
+      const idx = levelData().findIndex(t => t.c.includes(g.id));
+      const t = a.state === "fail" && a.task ? a.task : (idx >= 0 ? idx + 1 : 1);
+      if (a.state === "passed") { delete memo[level.id]; return `<p>Program teď prochází diagnostikou ✓. Klikni na <b>⚒ Opravit systém</b>.</p>`; }
+      remember({ kind: "task", task: t });
+      return `<p>Teď to zkus použít v programu.</p>` + taskReply({ score: 3 }, a, t, false);
+    }
+
+    const a = analyze();
+    if (a.state === "notready") return `<p>Palubní jádro Pythonu se ještě probouzí – chvilku strpení a zeptej se znovu.</p>`;
+    if (a.state === "passed") {
+      delete memo[level.id];
+      return ctx.isCompleted(level.id)
+        ? `<p>Program prochází diagnostikou ✓ a systém už běží. Můžeš pokračovat dalším systémem.</p>`
+        : `<p>Prověřila jsem to znovu: diagnostika teď prochází ✓. Klikni na <b>⚒ Opravit systém</b>.</p>`;
+    }
+
+    if (mem.kind === "mistake") {
+      const still = (a.mistakes || []).find(m => m.id === mem.m.id);
+      if (!still) {
+        remember(a.state === "error" ? { kind: "error", err: a.err, line: a.line } : { kind: "task", task: a.task || 1 });
+        return `<p>Ten omyl je pryč ✓.</p>` + (a.state === "error" ? errorReply({ score: 3 }, a) : diagnoseReply({ score: 3 }, a, ""));
+      }
+      mem.m = still;
+      const t = still.task && levelData()[still.task - 1];
+      const g = t && concept(t.c[0]);
+      if ((kind === "why" || kind === "more" || kind === "example") && mem.step <= 2) {
+        let h = kind === "why"
+          ? `<p>Proč to vadí: ${still.say}</p>`
+          : `<p>Zkusím to jinak. Jde o tenhle řádek:</p>${pre(still.lineText)}`;
+        if (g) h += `<p>Souvisí to s pojmem <b>${esc(g.t)}</b>: ${g.x}</p>${pre(g.e)}<p class="m-dim">Příklad je schválně o něčem jiném – porovnej ho se svým řádkem ${still.line}.</p>`;
+        if (t) h += `<p>Polož si otázku: ${t.q}</p>`;
+        return h;
+      }
+      if (mem.step >= 3) return `<p>Omyl na řádku <b>${still.line}</b> tam pořád je.</p>${pre(still.lineText)}` + hint;
+      return `<p>Prověřila jsem to znovu – na řádku <b>${still.line}</b> omyl pořád vidím:</p>${pre(still.lineText)}<p>${still.say}</p>`
+        + (t ? `<p>Pomůže ti otázka k úkolu ${still.task}: ${t.q}</p>` + chips(t.c) : "");
+    }
+
+    if (mem.kind === "error") {
+      if (a.state !== "error") {
+        remember({ kind: "task", task: a.task || 1 });
+        return `<p>Chyba${mem.line ? ` z řádku ${mem.line}` : ""} je pryč ✓ a program doběhne.</p>` + diagnoseReply({ score: 3 }, a, "");
+      }
+      if (a.err.type !== mem.err.type || a.line !== mem.line) {
+        remember({ kind: "error", err: a.err, line: a.line });
+        return `<p>Tohle je už <b>jiná</b> chyba – postupuješ.</p>` + errorReply({ score: 3 }, a);
+      }
+      const gid = { NameError: "nameerror", SyntaxError: "syntaxerror", IndentationError: "indentationerror", TypeError: "typeerror",
+        ValueError: "valueerror", IndexError: "indexerror", KeyError: "keyerror", AttributeError: "attributeerror",
+        ZeroDivisionError: "zerodivision", StepLimit: "nekonecny" }[a.err.type];
+      const g = gid && concept(gid);
+      const m = pickMistake(a, null, a.line);
+      if ((kind === "why" || kind === "example") && g)
+        return `<p><b>${esc(g.t)}</b> — ${g.x}</p>${pre(g.e)}<p>Porovnej příklad se svým řádkem ${a.line || ""}.</p>`;
+      if (mem.step === 1)
+        return `<p>Je to pořád stejná chyba <code>${esc(a.err.type)}</code>${a.line ? ` na řádku <b>${a.line}</b>` : ""}. Podívejme se na ten řádek spolu:</p>`
+          + (a.lineText ? pre(a.lineText) : "") + (m ? mistakeHtml(m, false) : `<p>${HEKATE.Py.explain(a.err)}</p>`);
+      if (mem.step === 2)
+        return `<p>Zkusíme to detektivně:</p><ul>
+          <li>Přečti řádek ${a.line || ""} <b>nahlas</b>, znak po znaku – uvozovky, závorky, dvojtečky, velká písmena.</li>
+          ${/Syntax|Indentation/.test(a.err.type) ? "<li>U chyb v zápisu se podívej i na řádek <b>nad</b> ním – často je viník tam.</li>" : "<li>Zkontroluj, jestli se jména (proměnných, funkcí) píšou všude stejně.</li>"}
+          <li>Porovnej ho s příkladem v záložce <b>Kodex</b>.</li></ul>` + (m ? mistakeHtml(m, false) : "") + (g ? chips([g.id]) : "");
+      return `<p>Chyba <code>${esc(a.err.type)}</code> pořád trvá.</p>` + (m ? mistakeHtml(m, true) : "") + hint;
+    }
+
+    // task
+    if (a.state === "error") {
+      remember({ kind: "error", err: a.err, line: a.line });
+      return `<p>Prověřila jsem program – teď ale <b>padá</b>.</p>` + errorReply({ score: 3 }, a);
+    }
+    if (a.task && a.task > mem.task) {
+      remember({ kind: "task", task: a.task });
+      return `<p>Úkol ${mem.task} je hotový ✓. Pokračujeme <b>úkolem ${a.task}</b>.</p>` + taskReply({ score: 2 }, a, a.task, false);
+    }
+    const n = mem.task, t = levelData()[n - 1], g = t && concept(t.c[0]);
+    const m = pickMistake(a, n);
+    const intro = kind === "next" || kind === "still" ? `<p>Prověřila jsem to znovu – úkol ${n} ještě hotový není.</p>` : "";
+    if (kind === "why" && g) return `<p>Úkol ${n} potřebuje <b>${esc(g.t)}</b>: ${g.x}</p>` + (m ? mistakeHtml(m, false) : "");
+    if (kind === "example" && g) return `<p>Příklad k pojmu <b>${esc(g.t)}</b>:</p>${pre(g.e)}<p class="m-dim">Je schválně o něčem jiném – přenést ho do svého programu musíš sám.</p>`;
+    if (mem.step === 1)
+      return intro + (m ? mistakeHtml(m, true) : "")
+        + (g ? `<p>Zkusím to rozložit. Úkol ${n} stojí na pojmu <b>${esc(g.t)}</b>: ${g.x}</p>${pre(g.e)}` : `<p>${t ? t.q : ""}</p>`)
+        + (t ? chips(t.c) : "");
+    if (mem.step === 2)
+      return intro + (a.msg ? `<p>Diagnostika lodi k tomu hlásí: <i>${esc(a.msg)}</i></p>` : "")
+        + `<p>Postupuj po malých krocích:</p><ol>
+          <li>Najdi v kódu místo k úkolu ${n} (bývá u komentáře <code># Úkol ${n}</code>).</li>
+          <li>Spusť program a porovnej výstup s tím, co chce zadání.</li>
+          <li>Změň <b>jednu</b> věc, spusť znovu a sleduj, co se stalo.</li></ol>` + (m ? mistakeHtml(m, false) : "");
+    return intro + (m ? mistakeHtml(m, true) : "") + `<p>Víc ti bez prozrazení řešení neřeknu, kapitáne.</p>` + hint;
+  }
+
   function answer(raw) {
     const n = norm(raw).trim(), toks = tokensOf(n);
     const q = quality(raw, n, toks);
@@ -226,33 +366,54 @@ HEKATE.Metis = (function () {
     if (/(jak se (mam |ma )?(ptat|zeptat)|jak (mam )?psat (dotaz|prompt)|prompt|dobry dotaz)/.test(n))
       return say(HOW_TO_ASK, false);
 
+    const n_task = taskNumber(n);
+    const g = findConcept(n, toks);
+    const explainWords = /(co je|co jsou|co znamen|vysvetl|jak funguj|k cemu|rozdil|jak se pis|jak se zapisuj|jak se pouziva|jak pouzit|priklad|nevim co je)/.test(n);
+
+    // doplňující otázka („a co dál?“, „nerozumím“, „proč?“) – navážeme na předchozí odpověď
+    const mem = memo[level.id];
+    if (mem && toks.length <= 10 && n_task === null && lineNumber(n) === null) {
+      const fk = followKind(n, toks);
+      const newConcept = explainWords && g && g.id !== mem.g && !/^(a )?(proc|ukaz|priklad)/.test(n) && !/nerozum|nechap/.test(n);
+      if (fk && !newConcept) {
+        const fq = Object.assign({}, q, { kontext: true, konkretni: true, followup: true });
+        fq.score = 2 + (q.cil ? 1 : 0);
+        return { html: followUp(fk, mem, fq), q: fq, counts: true };
+      }
+    }
+
     if (toks.length <= 4 && /^(ahoj|cau|zdravim|nazdar|dobry den|dobre rano|hej|hello|hi)\b/.test(n))
       return say(`<p>Zdravím, kapitáne. Systém <b>${esc(HEKATE.roadmap[level.id - 1].name)}</b> čeká na opravu. S čím ti mám pomoct?</p>`, false);
 
     if (toks.length <= 5 && !/\bne(fung|jde)/.test(n) && toks.some(t => /^(dik\w*|dekuj\w*|super|paradn\w*|skvel\w*|vyborn\w*)$/.test(t) || /uz to (jde|funguje)/.test(n)))
       return say(`<p>${pick(["Ráda jsem pomohla, kapitáne.", "Hekaté je ve správných rukou.", "Výborně. Další systém čeká."])}</p>`, false);
 
-    const n_task = taskNumber(n);
-    const g = findConcept(n, toks);
-    const explainWords = /(co je|co jsou|co znamen|vysvetl|jak funguj|k cemu|rozdil|jak se pis|jak se zapisuj|jak se pouziva|jak pouzit|priklad|nevim co je)/.test(n);
     const errorWords = /(chyb|error|hlas|spadl|pada|nefung|nejde|zvyrazn|cerven|nespust|zacykl|zasekl)/.test(n);
     const helpWords = /(co mam|co dal|jak dal|jak zacit|jak mam|nevim|pomoc|pomoz|porad|napov|zkontroluj|je to (dobre|spravne)|proc (to )?(nepro|neproch|neprojd)|neprojde|diagnost|dalsi krok|zaseknut|zasekl|co je spatne|kde je|hotov|v poradku|spravne|muzu (ho |to )?oprav)/.test(n);
 
     // pojem: „co je …“ má přednost, pokud se neptá zároveň na svou chybu
-    if (explainWords && g && !(errorWords && /moj|mi |mam/.test(n)))
+    if (explainWords && g && !(errorWords && /moj|mi |mam/.test(n))) {
+      if (q.score >= 1) remember({ kind: "concept", g: g.id });
       return say(q.score >= 1 ? conceptReply(q, g) : coach(q, { state: "?" }));
-    if (explainWords && !g)
+    }
+    if (explainWords && !g && n_task === null && !errorWords && !helpWords)
       return say(`<p>Takový pojem v paměťových bankách nenacházím. V tomto systému pracuješ s: ${level.concepts.map(c => `<code>${esc(c)}</code>`).join(", ")}.</p>
         <p class="m-dim">Zkus se zeptat na některý z nich.</p>`);
 
     if (n_task !== null || errorWords || helpWords) {
       const a = analyze();
       if (q.score <= 1) return say(coach(q, a));
-      if (n_task !== null && !(errorWords && a.state === "error")) return say(taskReply(q, a, n_task, true));
+      if (n_task !== null && !(errorWords && a.state === "error")) {
+        remember({ kind: "task", task: n_task });
+        return say(taskReply(q, a, n_task, true));
+      }
+      if (a.state === "error") remember({ kind: "error", err: a.err, line: a.line });
+      else if (a.state === "fail") remember({ kind: "task", task: a.task || 1 });
+      else delete memo[level.id];
       return say(diagnoseReply(q, a, n));
     }
 
-    if (g) return say(conceptReply(q, g));
+    if (g) { remember({ kind: "concept", g: g.id }); return say(conceptReply(q, g)); }
 
     return say(`<p>${pick(NOISE)} Tomu nerozumím, kapitáne. Moje znalosti se týkají tvého programu, chyb, úkolů a pojmů z Kodexu.</p>
       <p class="m-try">Zkus třeba: <i>„${esc(exampleFor({ state: "?" }))}“</i></p>`, false);
@@ -262,7 +423,7 @@ HEKATE.Metis = (function () {
   let el = {};               // odkazy na prvky
   let faces = [];            // živé CRT obličeje (avatar, hlavička dialogu)
   let faceImg = "";          // statický obrázek obličeje do zpráv
-  let failStreak = 0, bubbleTimer = 0;
+  let failStreak = 0, bubbleTimer = 0, bubbleAction = null;
 
   function mount() {
     const fab = document.createElement("div");
@@ -317,7 +478,7 @@ HEKATE.Metis = (function () {
     }
 
     el.orb.addEventListener("click", () => toggle());
-    el.bubbleText.addEventListener("click", () => { hideBubble(); open(); });
+    el.bubbleText.addEventListener("click", () => { const act = bubbleAction; hideBubble(); open(); if (act) act(); });
     fab.querySelector(".metis-bubble-x").addEventListener("click", hideBubble);
     dlg.querySelector(".metis-close").addEventListener("click", () => close());
     dlg.querySelector(".metis-form").addEventListener("submit", e => { e.preventDefault(); send(el.ta.value); });
@@ -390,18 +551,21 @@ HEKATE.Metis = (function () {
   }
   const toggle = () => isOpen() ? close() : open();
 
-  function showBubble(text, ms = 14000) {
+  function showBubble(text, ms = 14000, action = null) {
     if (isOpen()) return;
     clearTimeout(bubbleTimer);
+    bubbleAction = action;
     el.bubbleText.textContent = text;
     el.bubble.classList.remove("hidden");
     el.fab.classList.add("calling");
+    HEKATE.Sfx && HEKATE.Sfx.play("bubble");
     faces.forEach(f => f.talk(true));
     setTimeout(() => faces.forEach(f => f.talk(false)), 1200);
     bubbleTimer = setTimeout(hideBubble, ms);
   }
   function hideBubble() {
     clearTimeout(bubbleTimer);
+    bubbleAction = null;
     el.bubble.classList.add("hidden");
     el.fab.classList.remove("calling");
   }
@@ -414,7 +578,7 @@ HEKATE.Metis = (function () {
       const q = m.q;
       d.innerHTML = `<div class="m-text">${esc(m.text)}</div>` + (q ? `<div class="m-quality" title="Kvalita dotazu">
         <span class="${q.kontext ? "on" : ""}">Kontext</span><span class="${q.konkretni ? "on" : ""}">Konkrétnost</span><span class="${q.cil ? "on" : ""}">Cíl</span>
-        <b>${q.score}/3</b></div>` : "");
+        <b>${q.score}/3</b>${q.followup ? `<em title="Doplňující otázka – kontext a konkrétnost přebírá z předchozí odpovědi">navazuje</em>` : ""}</div>` : "");
     }
     return d;
   }
@@ -450,6 +614,7 @@ HEKATE.Metis = (function () {
     catch (e) { console.warn(e); reply = { html: `<p>${pick(NOISE)} Při prověřování programu mi selhal obvod. Zkus program nejdřív spustit tlačítkem ▶ Spustit.</p>`, q: null, counts: false }; }
     push({ who: "user", text, q: reply.q });
     if (reply.counts) { ctx.onAsk(level.id); updateCount(); }
+    if (reply.counts && reply.q && reply.q.score >= 3 && !reply.q.followup) ctx.onGoodQuestion && ctx.onGoodQuestion();
 
     busy = true;
     faces.forEach(f => f.talk(true));
@@ -461,6 +626,7 @@ HEKATE.Metis = (function () {
       typing.remove();
       busy = false;
       push({ who: "ai", html: reply.html });
+      HEKATE.Sfx && HEKATE.Sfx.play("metis");
       setTimeout(() => faces.forEach(f => f.talk(false)), 700);
     }, 500 + Math.min(900, reply.html.length * 1.5));
   }
@@ -481,7 +647,7 @@ HEKATE.Metis = (function () {
   function notify(ok, kind) {
     if (ok) { failStreak = 0; return; }
     failStreak++;
-    if (isOpen()) return;
+    if (isOpen() || !el.bubble.classList.contains("hidden")) return;
     if (failStreak === 2 || failStreak === 5 || (failStreak > 5 && failStreak % 4 === 1)) {
       const texts = kind === "error"
         ? ["Program zase padá. Potřebuješ poradit, kapitáne?", "Vidím chybové hlášení. Mám se podívat, co se děje?"]
@@ -490,5 +656,24 @@ HEKATE.Metis = (function () {
     }
   }
 
-  return { init, setLevel, notify, open, close, ask: send, _answer: t => answer(t) };
+  /** Po spuštění programu prohlédne kód; když najde nový typický omyl, ozve se bublinou.
+      runOk = program doběhl bez chyby (pak se nejdřív ověří, jestli už není vše hotové). */
+  function scan(runOk) {
+    if (!level || !HEKATE.MetisMistakes || isOpen() || busy || ctx.isCompleted(level.id)) return false;
+    if (runOk && HEKATE.Py.ready()) { try { if (HEKATE.Py.check(level.check).passed) return false; } catch (e) { return false; } }
+    const seen = announced[level.id] = announced[level.id] || new Set();
+    const m = mistakesIn(ctx.getCode()).find(x => !seen.has(x.id + "|" + x.lineText));
+    if (!m) return false;
+    seen.add(m.id + "|" + m.lineText);
+    showBubble(`Kapitáne, na řádku ${m.line} vidím častý omyl. Klikni a řeknu ti víc.`, 16000, () => announceMistake(m));
+    return true;
+  }
+  function announceMistake(m) {
+    remember({ kind: "mistake", m });
+    push({ who: "ai", html: `<p>Při kontrole kódu jsem si všimla častého omylu na řádku <b>${m.line}</b>:</p>${pre(m.lineText)}<p>${m.say}</p>
+      <p class="m-dim">Až to upravíš, napiš mi třeba „hotovo“ a prověřím to. Když něčemu nerozumíš, napiš „nerozumím“.</p>` });
+    HEKATE.Sfx && HEKATE.Sfx.play("metis");
+  }
+
+  return { init, setLevel, notify, scan, open, close, ask: send, _answer: t => answer(t) };
 })();

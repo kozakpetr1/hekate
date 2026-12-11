@@ -89,13 +89,35 @@
     $("#repl-form").addEventListener("submit", onRepl);
     HEKATE.Metis.init({
       getCode: () => editor.get(), isCompleted: id => S.isCompleted(id),
-      onAsk: id => S.addMetis(id), getAsked: id => S.getMetis(id)
+      onAsk: id => S.addMetis(id),
+      onGoodQuestion: () => { S.addGoodQuestion(); HEKATE.Badges.check(); }, getAsked: id => S.getMetis(id)
     });
+    HEKATE.Logbook.init({
+      isUnlocked: id => S.isCompleted(id), isRead: id => S.isLogRead(id), markRead: id => S.markLogRead(id),
+      playerName: () => S.profile ? S.profile.name : "",
+      onChange: () => { updateLogBadge(); HEKATE.Badges.check(); }
+    });
+    $("#btn-log").addEventListener("click", () => HEKATE.Logbook.open());
+    HEKATE.Badges.init(S);
+    $("#btn-badges").addEventListener("click", () => HEKATE.Badges.open());
+    HEKATE.Sandbox.init({
+      getCode: () => S.sandbox, setCode: v => S.setSandbox(v),
+      onRun: () => { S.flag("sandbox"); HEKATE.Badges.check(); },
+      onError: t => HEKATE.Badges.noteError(t)
+    });
+    $("#btn-sandbox").addEventListener("click", () => HEKATE.Sandbox.open());
+    updateLogBadge();
     $("#btn-sound").addEventListener("click", () => { HEKATE.Ambient.toggle(); showSoundState(); });
     showSoundState();
     $("#btn-view-toggle").addEventListener("click", () => { setShipCollapsed(false); showShipView($("#ship-map").classList.contains("hidden") ? "map" : "system"); });
     $("#btn-collapse").addEventListener("click", () => setShipCollapsed(!$(".ship-panel").classList.contains("collapsed")));
     setShipCollapsed(localStorage.getItem("hekate.shipPanel") === "collapsed", true);
+  }
+
+  function updateLogBadge() {
+    const n = HEKATE.Logbook.unreadCount(), b = $("#log-badge");
+    b.textContent = n;
+    b.classList.toggle("hidden", !n);
   }
 
   /** Skryje / zobrazí horní levý panel (systém / mapa). Blok pod ním se posune nahoru. */
@@ -235,6 +257,7 @@
         }
       });
       cm.on("change", () => { clearErrorLine(); if (level) S.setCode(level.id, cm.getValue()); });
+      cm.on("keydown", (c, e) => { if (e.key.length === 1 || e.key === "Backspace" || e.key === "Enter" || e.key === "Tab") HEKATE.Sfx.play("key"); });
       editor = {
         get: () => cm.getValue(),
         set: v => { clearErrorLine(); cm.setValue(v); cm.clearHistory(); },
@@ -285,7 +308,7 @@
   }
 
   /* ---------------- běh a ověření ---------------- */
-  function execute() {
+  function execute(quietOk) {
     if (!HEKATE.Py.ready()) { term("Jádro Pythonu se ještě načítá, chvíli strpení…", "t-sys"); return null; }
     clearErrorLine();
     sep();
@@ -293,26 +316,30 @@
     const res = HEKATE.Py.run(editor.get());
     if (res.output) term(res.output.replace(/\n$/, ""), "t-out");
     else if (!res.error) term("(program nic nevypsal)", "t-sys");
-    if (res.error) showError(res.error);
+    if (res.error) { showError(res.error); HEKATE.Sfx.play("error"); HEKATE.Badges.noteError(res.error.type); }
+    else if (!quietOk) HEKATE.Sfx.play("run");
     return res;
   }
 
   function runCode() {
     const res = execute();
+    if (res) HEKATE.Metis.scan(!res.error);
     if (res && res.error) HEKATE.Metis.notify(false, "error");
   }
 
   function checkCode() {
     if (!level) return;
-    const res = execute();
+    const res = execute(true);
     if (!res) return;
     S.addAttempt(level.id);
-    if (res.error) { term("⚒ Oprava se nezdařila – program skončil chybou.", "t-fail"); HEKATE.Metis.notify(false, "error"); return; }
+    if (res.error) { term("⚒ Oprava se nezdařila – program skončil chybou.", "t-fail"); HEKATE.Metis.scan(false); HEKATE.Metis.notify(false, "error"); return; }
 
     const result = HEKATE.Py.check(level.check);
     if (!result.passed) {
       term("⚒ Diagnostika: " + result.message, "t-fail");
       if (result.task) markTasks(result.task);
+      HEKATE.Sfx.play("fail");
+      HEKATE.Metis.scan(false);
       HEKATE.Metis.notify(false, "fail");
       return;
     }
@@ -323,6 +350,8 @@
     term(`✔ Systém ${HEKATE.roadmap[level.id - 1].name} opraven!`, "t-ok");
     HEKATE.ShipMap.update(level.id);
     HEKATE.SystemView.repair();
+    HEKATE.Sfx.play("repair");
+    HEKATE.Badges.check();
     setAlarm(false);
     showShipView("system");
     updateHull();
@@ -339,8 +368,10 @@
       label: `Další systém: ${next.name} →`, primary: true,
       onClick: () => selectSystem(next.id)
     });
+    if (!wasDone) { actions.splice(1, 0, { label: "📜 Číst deník", onClick: () => HEKATE.Logbook.open(lvl.id) }); updateLogBadge(); setTimeout(() => HEKATE.Sfx.play("log"), 350); }
     showModal(`${meta.name} opraven`,
       `${lvl.successText || ""}
+       ${wasDone ? "" : `<p class="log-note">📜 Do lodního deníku přibyl záznam <b>${escapeHtml(HEKATE.Logbook.title(lvl.id) || "")}</b>.</p>`}
        ${wasDone ? "" : `<div class="stats">
          <div><b>${S.completedCount()}/${TOTAL}</b>systémů</div>
          <div><b>${stats.attempts}</b>pokusů</div>
@@ -373,7 +404,10 @@
        logické operátory · seznamy · <code>for</code> · <code>while</code> · funkce · slovníky · výjimky · třídy ·
        <code>__init__</code> · zapouzdření · dědičnost · ABC · polymorfismus · kompozice · magické metody.</p>
        <p class="finale-note">Tip: ulož si postup přes <b>export</b> v horní liště.</p>`,
-      [{ label: "Zpět na palubu", primary: true, onClick: () => $("#modal").classList.remove("finale") }]);
+      [{ label: "📜 Poslední záznam deníku", onClick: () => { $("#modal").classList.remove("finale"); HEKATE.Logbook.open(lvl.id); } },
+       { label: "Zpět na palubu", primary: true, onClick: () => $("#modal").classList.remove("finale") }]);
+    updateLogBadge();
+    HEKATE.Sfx.play("finale");
   }
 
   /** Úkoly před číslem failedTask označí jako splněné, failedTask jako aktuální. */
@@ -395,6 +429,7 @@
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     term("Postup uložen do souboru " + a.download + ".", "t-ok");
+    S.flag("exported"); HEKATE.Badges.check();
   }
 
   function onImportFile(e) {

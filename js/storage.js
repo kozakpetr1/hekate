@@ -15,6 +15,11 @@ HEKATE.Save = (function () {
       attempts: {},           // { [id]: počet ověření }
       hints: {},              // { [id]: počet odhalených nápověd }
       metis: {},              // { [id]: počet dotazů na palubní AI Métis }
+      logRead: {},            // { [id]: true } přečtené záznamy lodního deníku
+      badges: {},             // { [odznak]: datum získání }
+      flags: {},              // jednorázové události: { exported, sandbox }
+      goodQuestions: 0,       // počet dotazů na Métis s hodnocením 3/3
+      sandbox: null,          // kód v pískovišti
       code: {}                // { [id]: rozepsaný kód }
     };
   }
@@ -67,6 +72,22 @@ HEKATE.Save = (function () {
 
     getMetis(id) { return (data.metis || {})[id] || 0; },
     addMetis(id) { data.metis = data.metis || {}; data.metis[id] = (data.metis[id] || 0) + 1; persist(); return data.metis[id]; },
+
+    isLogRead(id) { return !!(data.logRead || {})[id]; },
+    markLogRead(id) { data.logRead = data.logRead || {}; data.logRead[id] = true; persist(); },
+
+    logReadCount() { return Object.keys(data.logRead || {}).length; },
+
+    hasBadge(id) { return !!(data.badges || {})[id]; },
+    earnBadge(id) { data.badges = data.badges || {}; data.badges[id] = new Date().toISOString(); persist(); },
+    badgeDate(id) { return (data.badges || {})[id] || null; },
+    flag(name) { data.flags = data.flags || {}; if (!data.flags[name]) { data.flags[name] = true; persist(); } },
+    get flags() { return data.flags || {}; },
+    hasFlag(name) { return !!(data.flags || {})[name]; },
+    addGoodQuestion() { data.goodQuestions = (data.goodQuestions || 0) + 1; persist(); },
+    get goodQuestions() { return data.goodQuestions || 0; },
+    get sandbox() { return data.sandbox; },
+    setSandbox(code) { data.sandbox = code; persist(); },
 
     getCode(id) { return data.code[id]; },
     setCode(id, code) { data.code[id] = code; persist(); },
