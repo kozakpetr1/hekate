@@ -14,6 +14,7 @@ HEKATE.Save = (function () {
       completed: {},          // { [id]: { attempts, hintsUsed, finishedAt } }
       attempts: {},           // { [id]: počet ověření }
       hints: {},              // { [id]: počet odhalených nápověd }
+      metis: {},              // { [id]: počet dotazů na palubní AI Métis }
       code: {}                // { [id]: rozepsaný kód }
     };
   }
@@ -63,6 +64,9 @@ HEKATE.Save = (function () {
 
     getHints(id) { return data.hints[id] || 0; },
     revealHint(id) { data.hints[id] = (data.hints[id] || 0) + 1; persist(); return data.hints[id]; },
+
+    getMetis(id) { return (data.metis || {})[id] || 0; },
+    addMetis(id) { data.metis = data.metis || {}; data.metis[id] = (data.metis[id] || 0) + 1; persist(); return data.metis[id]; },
 
     getCode(id) { return data.code[id]; },
     setCode(id, code) { data.code[id] = code; persist(); },

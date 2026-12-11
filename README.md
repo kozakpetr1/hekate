@@ -57,8 +57,19 @@ Pak otevři `http://localhost:8123`.
 | Vrátit původní kód | ↺ Původní kód | |
 | Zobrazit celou loď / přejít na jiný systém | ⌖ Celá loď | |
 | Zvuk zapnout / vypnout | 🔊 v horní liště | |
+| Skrýt / zobrazit panel se systémem | ▴ Skrýt | |
 
 U každého systému najdeš záložky **Hlášení závady**, **Kodex** (výklad učiva), **Úkol** a **Nápověda**. Nápovědy se odkrývají postupně a poslední z nich obsahuje řešení.
+
+### Métis – palubní AI
+
+Místo nápovědy se můžeš zeptat palubní umělé inteligence **Métis** (Μῆτις): klikni na její obličej v pravém dolním rohu. Když ti program opakovaně padá, sama se nabídne bublinou. Okno s ní lze přetáhnout, aby nezakrývalo kód (dvojklik na hlavičku ho vrátí do rohu), a zavřít klávesou Esc. Prověří tvůj program, vysvětlí chybu nebo pojem a navede tě otázkou. Hotové řešení ale nikdy neprozradí. Její jádro je poškozené, takže čím lépe se zeptáš, tím přesněji odpoví. Dobrý dotaz má tři části:
+
+- **Kontext** – co se děje (co hlásí terminál, na kterém řádku, co jsi zkusil),
+- **Konkrétnost** – čeho se týká (úkol, řádek, proměnná, pojem),
+- **Cíl** – co chceš (vysvětlit, najít chybu, poradit další krok).
+
+Pod každým dotazem uvidíš, které části se povedly. Métis není skutečný jazykový model: běží offline a nic nikam neposílá.
 
 ## Pro vývojáře
 

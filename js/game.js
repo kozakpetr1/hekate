@@ -87,9 +87,26 @@
     $("#btn-export").addEventListener("click", exportProgress);
     $("#btn-import").addEventListener("click", () => $("#import-file").click());
     $("#repl-form").addEventListener("submit", onRepl);
+    HEKATE.Metis.init({
+      getCode: () => editor.get(), isCompleted: id => S.isCompleted(id),
+      onAsk: id => S.addMetis(id), getAsked: id => S.getMetis(id)
+    });
     $("#btn-sound").addEventListener("click", () => { HEKATE.Ambient.toggle(); showSoundState(); });
     showSoundState();
-    $("#btn-view-toggle").addEventListener("click", () => showShipView($("#ship-map").classList.contains("hidden") ? "map" : "system"));
+    $("#btn-view-toggle").addEventListener("click", () => { setShipCollapsed(false); showShipView($("#ship-map").classList.contains("hidden") ? "map" : "system"); });
+    $("#btn-collapse").addEventListener("click", () => setShipCollapsed(!$(".ship-panel").classList.contains("collapsed")));
+    setShipCollapsed(localStorage.getItem("hekate.shipPanel") === "collapsed", true);
+  }
+
+  /** Skryje / zobrazí horní levý panel (systém / mapa). Blok pod ním se posune nahoru. */
+  function setShipCollapsed(on, instant) {
+    const p = $(".ship-panel");
+    if (instant) { p.classList.add("no-anim"); setTimeout(() => p.classList.remove("no-anim"), 50); }
+    p.classList.toggle("collapsed", on);
+    $("#btn-collapse").setAttribute("aria-expanded", !on);
+    $("#btn-collapse").title = on ? "Zobrazit panel se systémem" : "Skrýt panel se systémem";
+    $(".collapse-label").textContent = on ? "Zobrazit" : "Skrýt";
+    localStorage.setItem("hekate.shipPanel", on ? "collapsed" : "open");
   }
 
   function showSoundState() {
@@ -162,6 +179,7 @@
       ${level.expected ? `<h3>Očekávaný výstup</h3><pre class="expected"><code>${escapeHtml(level.expected)}</code></pre>` : ""}
       ${S.isCompleted(id) ? `<p class="t-ok">✔ Tento systém už je opravený. Můžeš si ho vyzkoušet znovu.</p>` : ""}`;
     renderHints();
+    HEKATE.Metis.setLevel(level);
     if (S.isCompleted(id)) markTasks(Infinity);
     showTab("damage");
 
@@ -279,22 +297,27 @@
     return res;
   }
 
-  function runCode() { execute(); }
+  function runCode() {
+    const res = execute();
+    if (res && res.error) HEKATE.Metis.notify(false, "error");
+  }
 
   function checkCode() {
     if (!level) return;
     const res = execute();
     if (!res) return;
     S.addAttempt(level.id);
-    if (res.error) { term("⚒ Oprava se nezdařila – program skončil chybou.", "t-fail"); return; }
+    if (res.error) { term("⚒ Oprava se nezdařila – program skončil chybou.", "t-fail"); HEKATE.Metis.notify(false, "error"); return; }
 
     const result = HEKATE.Py.check(level.check);
     if (!result.passed) {
       term("⚒ Diagnostika: " + result.message, "t-fail");
       if (result.task) markTasks(result.task);
+      HEKATE.Metis.notify(false, "fail");
       return;
     }
     markTasks(Infinity);
+    HEKATE.Metis.notify(true);
     const wasDone = S.isCompleted(level.id);
     const stats = S.complete(level.id);
     term(`✔ Systém ${HEKATE.roadmap[level.id - 1].name} opraven!`, "t-ok");
@@ -327,9 +350,10 @@
 
   /** Konec hry – všechny systémy opraveny. */
   function showFinale(lvl) {
-    let pokusy = 0, napovedy = 0, bezNapovedy = 0;
+    let pokusy = 0, napovedy = 0, bezNapovedy = 0, metis = 0;
     for (const r of HEKATE.roadmap) {
       pokusy += S.getAttempts(r.id);
+      metis += S.getMetis(r.id);
       napovedy += S.getHints(r.id);
       if (S.getHints(r.id) === 0) bezNapovedy++;
     }
@@ -343,6 +367,7 @@
          <div><b>${pokusy}</b>pokusů</div>
          <div><b>${napovedy}</b>nápověd</div>
          <div><b>${bezNapovedy}</b>bez nápovědy</div>
+         <div><b>${metis}</b>dotazů na Métis</div>
        </div>
        <p class="finale-note">Prošel jsi: <code>print</code> · proměnné · datové typy · operátory · řetězce · podmínky ·
        logické operátory · seznamy · <code>for</code> · <code>while</code> · funkce · slovníky · výjimky · třídy ·

@@ -81,10 +81,15 @@
               <i class="dot dot-active"></i>právě opravuješ
               <i class="dot dot-fixed"></i>opraveno
             </span>
-            <button id="btn-view-toggle" class="btn btn-ghost view-toggle" type="button">⌖ Celá loď</button>
+            <span class="ship-head-actions">
+              <button id="btn-view-toggle" class="btn btn-ghost view-toggle" type="button">⌖ Celá loď</button>
+              <button id="btn-collapse" class="btn btn-ghost collapse-toggle" type="button" title="Skrýt / zobrazit panel" aria-expanded="true"><span class="chev">▴</span> <span class="collapse-label">Skrýt</span></button>
+            </span>
           </div>
-          <div id="system-view" class="view"></div>
-          <div id="ship-map" class="ship-map hidden"></div>
+          <div class="ship-body"><div class="ship-body-inner">
+            <div id="system-view" class="view"></div>
+            <div id="ship-map" class="ship-map hidden"></div>
+          </div></div>
           <div id="ship-tooltip" class="ship-tooltip hidden"></div>
         </div>
 
@@ -190,6 +195,9 @@
   <script src="js/ambient-sound.js"></script>
   <script src="js/intro-anim.js"></script>
   <script src="js/python-engine.js"></script>
+  <script src="js/metis-data.js"></script>
+  <script src="js/metis-face.js"></script>
+  <script src="js/metis.js"></script>
   <script src="js/game.js"></script>
 </body>
 </html>

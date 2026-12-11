@@ -31,6 +31,13 @@ js/
   intro-sound.js    – zvuky animace syntetizované přes Web Audio (bez souborů); ztlumení se pamatuje v localStorage („hekate.sound“)
   ambient-sound.js  – zvuky lodi na pozadí během hry (hukot, ventilace, pípání přístrojů, dunění z dálky, vesmírné tóny); tlačítko 🔊 v horní liště, sdílí volbu „hekate.sound“
   python-engine.js  – načtení Pyodide, běh kódu, zachycení výstupu, limit kroků, české vysvětlení chyb, REPL
+  metis.js          – palubní AI Métis (předstíraná, offline): rozpozná typ dotazu, ohodnotí jeho kvalitu
+                      (kontext / konkrétnost / cíl), potichu prověří kód hráče a složí odpověď; nikdy nedá řešení.
+                      Plovoucí avatar vpravo dole, nemodální dialog (lze přetáhnout), bublina po opakovaných chybách
+  metis-face.js     – obličej Métis v CRT kvalitě: SVG kresba → malý rastr → dithering → svítící body s řádkováním;
+                      mrká, při odpovědi hýbe ústy, občas zarušení
+  metis-data.js     – znalosti Métis: slovník pojmů (vysvětlení + příklad) a ke každému úkolu všech 21 levelů
+                      jedna navádějící otázka; nový level = přidat položku do LEVELS
   levels/
     roadmap.js      – metadata všech 20 systémů (název, koncept, stav)
     level01.js      – plná data úrovně 1
