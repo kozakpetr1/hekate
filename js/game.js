@@ -47,6 +47,11 @@
     if (!name) return;
     S.setProfile(name, selectedAvatar);
     enterDeck();
+    // nový kapitán: jednou ukaž průvodce „O hře“
+    if (!S.hasFlag("guideSeen")) {
+      S.flag("guideSeen");
+      setTimeout(() => HEKATE.Guide.open(), 600);
+    }
   }
 
   /* ---------------- palubní deska ---------------- */
@@ -90,7 +95,8 @@
     HEKATE.Metis.init({
       getCode: () => editor.get(), isCompleted: id => S.isCompleted(id),
       onAsk: id => S.addMetis(id),
-      onGoodQuestion: () => { S.addGoodQuestion(); HEKATE.Badges.check(); }, getAsked: id => S.getMetis(id)
+      onGoodQuestion: () => { S.addGoodQuestion(); HEKATE.Badges.check(); }, getAsked: id => S.getMetis(id),
+      predicted: key => S.predicted(key), onPredict: (key, ok) => { S.setPredict(key, ok); HEKATE.Badges.check(); }
     });
     let metisFaceUrl = "";
     HEKATE.Cutscene.init({
@@ -114,6 +120,16 @@
       onError: t => HEKATE.Badges.noteError(t)
     });
     $("#btn-sandbox").addEventListener("click", () => HEKATE.Sandbox.open());
+    HEKATE.Simulator.init({
+      isCompleted: id => S.isCompleted(id),
+      stars: id => S.simStars(id), setStars: (id, n) => S.setSimStars(id, n),
+      getCode: id => S.simCode(id), setCode: (id, c) => S.setSimCode(id, c),
+      onError: t => HEKATE.Badges.noteError(t),
+      onResult: () => HEKATE.Badges.check()
+    });
+    $("#btn-sim").addEventListener("click", () => HEKATE.Simulator.open());
+    HEKATE.Guide.init();
+    $("#btn-guide").addEventListener("click", () => HEKATE.Guide.open());
     updateLogBadge();
     $("#btn-sound").addEventListener("click", () => { HEKATE.Ambient.toggle(); showSoundState(); });
     showSoundState();
@@ -210,6 +226,8 @@
       ${S.isCompleted(id) ? `<p class="t-ok">✔ Tento systém už je opravený. Můžeš si ho vyzkoušet znovu.</p>` : ""}`;
     renderHints();
     HEKATE.Metis.setLevel(level);
+    clearTimeout(openLevel.predictTimer);
+    openLevel.predictTimer = setTimeout(() => HEKATE.Metis.offerPredict(), 4000);
     if (S.isCompleted(id)) markTasks(Infinity);
     showTab("damage");
 
@@ -383,6 +401,7 @@
     showModal(`${meta.name} opraven`,
       `${lvl.successText || ""}
        ${wasDone ? "" : `<p class="log-note">📜 Do lodního deníku přibyl záznam <b>${escapeHtml(HEKATE.Logbook.title(lvl.id) || "")}</b>.</p>`}
+       ${wasDone ? "" : HEKATE.SimData.filter(m => m.unlock === lvl.id).map(m => `<p class="log-note sim-note">🎮 V simulátoru štítu se odemkla mise <b>${m.id} · ${escapeHtml(m.title)}</b>.</p>`).join("")}
        ${wasDone ? "" : `<div class="stats">
          <div><b>${S.completedCount()}/${TOTAL}</b>systémů</div>
          <div><b>${stats.attempts}</b>pokusů</div>

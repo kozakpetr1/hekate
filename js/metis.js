@@ -22,6 +22,7 @@ HEKATE.Metis = (function () {
   const history = {};       // { [levelId]: [ {who, html, q?} ] }
   const memo = {};          // paměť konverzace: { [levelId]: { kind, task, g, err, line, m, step } }
   const announced = {};     // už ohlášené typické omyly: { [levelId]: Set }
+  const offered = new Set(); // levely, kde už Métis v tomto sezení nabídla „Co se stane?“
   let busy = false;
 
   /* ================= text ================= */
@@ -355,6 +356,12 @@ HEKATE.Metis = (function () {
 
     if (!toks.length) return say(`<p>${pick(NOISE)} …</p>`, false);
 
+    if (/(co se stane|kviz|hadank|tipovat|tipnout|predpov)/.test(n)) {
+      const item = pickPredict(true);
+      return item ? { html: predictHtml(item), q: null, counts: false }
+        : { html: `<p>Hádanky pro tenhle systém už máš za sebou, kapitáne. Další přijdou s dalšími systémy.</p>`, q: null, counts: false };
+    }
+
     if (/(reseni|vyres|napis\w* (mi )?(to|kod|cel|program|funkc|tridu)|udelej\w* (to )?(za me|mi)|dej mi (kod|odpoved|reseni|vysledek)|cely kod|hotov\w* kod|opsat|zkopir)/.test(n))
       return say(`<p>To neudělám, kapitáne. Kdo si nechá loď opravit strojem, příště ji sám neopraví – a v hlubokém vesmíru nebudu vždycky funkční.</p>
         <p>Hotové řešení najdeš v záložce <b>Nápověda</b> jako poslední kartu. Raději mi napiš, kde ses zasekl, a povedu tě krok za krokem.</p>`);
@@ -457,6 +464,7 @@ HEKATE.Metis = (function () {
         <button class="btn" type="submit">Odeslat</button>
       </form>
       <div class="metis-foot"><button type="button" class="link-btn" data-ask="Jak se mám ptát?">Jak se mám ptát?</button>
+        <button type="button" class="link-btn" data-ask="Co se stane? Dej mi hádanku.">Co se stane?</button>
         <span class="metis-count"></span></div>`;
     document.body.append(fab, dlg);
 
@@ -483,7 +491,11 @@ HEKATE.Metis = (function () {
     dlg.querySelector(".metis-close").addEventListener("click", () => close());
     dlg.querySelector(".metis-form").addEventListener("submit", e => { e.preventDefault(); send(el.ta.value); });
     el.ta.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(el.ta.value); } });
-    dlg.addEventListener("click", e => { const b = e.target.closest("[data-ask]"); if (b) send(b.dataset.ask); });
+    dlg.addEventListener("click", e => {
+      const p = e.target.closest(".m-pick");
+      if (p) { answerPredict(p); return; }
+      const b = e.target.closest("[data-ask]"); if (b) send(b.dataset.ask);
+    });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && isOpen()) { close(); el.orb.focus(); } });
     makeDraggable(dlg.querySelector(".metis-dlg-head"));
 
@@ -553,6 +565,8 @@ HEKATE.Metis = (function () {
 
   function showBubble(text, ms = 14000, action = null) {
     if (isOpen()) return;
+    // Je otevřené jiné okno (průvodce, deník, scéna…)? Bublina by byla schovaná pod ním – počkej, až se zavře.
+    if (document.querySelector('[aria-modal="true"]:not(.hidden)')) { queueBubble(text, ms, action); return; }
     clearTimeout(bubbleTimer);
     bubbleAction = action;
     el.bubbleText.textContent = text;
@@ -562,6 +576,16 @@ HEKATE.Metis = (function () {
     faces.forEach(f => f.talk(true));
     setTimeout(() => faces.forEach(f => f.talk(false)), 1200);
     bubbleTimer = setTimeout(hideBubble, ms);
+  }
+  /** Bublina čekající na zavření okna: pak počká i na bublinu, která zrovna svítí, a nepřepíše ji. */
+  let queued = 0;
+  function queueBubble(text, ms, action) {
+    queued++;
+    const tryShow = () => {
+      if (document.querySelector('[aria-modal="true"]:not(.hidden)') || !el.bubble.classList.contains("hidden")) setTimeout(tryShow, 1500);
+      else { queued--; showBubble(text, ms, action); }
+    };
+    setTimeout(tryShow, 1500);
   }
   function hideBubble() {
     clearTimeout(bubbleTimer);
@@ -631,6 +655,66 @@ HEKATE.Metis = (function () {
     }, 500 + Math.min(900, reply.html.length * 1.5));
   }
 
+  /* ================= „Co se stane?“ ================= */
+  const P = () => HEKATE.PredictData || {};
+  const pkey = (lvl, i) => `${lvl}:${i}`;
+  /** Vybere nezodpovězenou hádanku: nejdřív k aktuálnímu levelu,
+      na vyžádání (any) pak i k už opraveným systémům. */
+  function pickPredict(any) {
+    if (!level) return null;
+    const free = lvl => (P()[lvl] || []).map((q, i) => ({ lvl, i, q })).filter(x => !ctx.predicted(pkey(x.lvl, x.i)));
+    let list = free(level.id);
+    if (!list.length && any) list = Object.keys(P()).map(Number).filter(l => l < level.id || ctx.isCompleted(l)).flatMap(free);
+    return list.length ? list[Math.floor(Math.random() * list.length)] : null;
+  }
+  function predictHtml({ lvl, i, q }) {
+    return `<p>Co vypíše tenhle kód, kapitáne? Projdi si ho v hlavě řádek po řádku a pak tipni.</p>${pre(q.code)}
+      <div class="m-picks" data-pk="${pkey(lvl, i)}">${q.options.map((o, k) =>
+        `<button type="button" class="m-pick" data-k="${k}"><code>${esc(o)}</code></button>`).join("")}</div>`;
+  }
+  function answerPredict(btn) {
+    const box = btn.closest(".m-picks");
+    if (!box || box.classList.contains("done")) return;
+    const [lvl, i] = box.dataset.pk.split(":").map(Number);
+    const q = (P()[lvl] || [])[i];
+    if (!q) return;
+    const k = +btn.dataset.k, ok = k === q.answer;
+    box.classList.add("done");
+    box.querySelectorAll(".m-pick").forEach((b, j) => {
+      b.disabled = true;
+      if (j === q.answer) b.classList.add("right");
+      else if (j === k) b.classList.add("wrong");
+    });
+    const first = !ctx.predicted(box.dataset.pk);
+    ctx.onPredict(box.dataset.pk, ok);
+    // ulož stav do historie, aby se tlačítka po návratu do levelu nedala znovu použít
+    const msg = (history[level.id] || []).find(m => m.html && m.html.includes(`data-pk="${box.dataset.pk}"`) && !m.done);
+    if (msg) { msg.html = msg.html.replace('class="m-picks"', 'class="m-picks done"'); msg.done = true; }
+    push({ who: "ai", html: ok
+      ? `<p><b>Správně.</b> ${esc(q.why)}</p>${first ? "" : `<p class="m-dim">(Tuhle hádanku už jsi jednou řešil, do odznaku se počítá jen první tip.)</p>`}`
+      : `<p>Tohle ne. Program vypíše:</p>${pre(q.options[q.answer])}<p>${esc(q.why)}</p>
+         <p class="m-dim">Klidně si ho vyzkoušej v pískovišti 🧪 a uvidíš to na vlastní oči.</p>` });
+    HEKATE.Sfx && HEKATE.Sfx.play(ok ? "repair" : "fail");
+  }
+  /** Hra otevřela level: jednou za sezení u neopraveného systému Métis nabídne hádanku. */
+  function offerPredict() {
+    clearTimeout(offerPredict.t);
+    if (!level || ctx.isCompleted(level.id) || offered.has(level.id) || isOpen()) return;
+    // Nový hráč se nejdřív seznámí s Métis; a hádanka nepřebije jinou bublinu ani čekající oznámení.
+    if (!localStorage.getItem("hekate.metisIntro") || queued || !el.bubble.classList.contains("hidden")) {
+      offerPredict.t = setTimeout(offerPredict, 3000);
+      return;
+    }
+    const item = pickPredict(false);
+    if (!item) return;
+    offered.add(level.id);
+    showBubble("Kapitáne, než se pustíš do opravy: zkusíš odhadnout, co vypíše krátký kód?", 16000, () => {
+      push({ who: "ai", html: predictHtml(item) });
+      HEKATE.Sfx && HEKATE.Sfx.play("metis");
+    });
+  }
+
+
   /* ================= veřejné API ================= */
   function init(c) { ctx = c; mount(); }
 
@@ -675,5 +759,5 @@ HEKATE.Metis = (function () {
     HEKATE.Sfx && HEKATE.Sfx.play("metis");
   }
 
-  return { init, setLevel, notify, scan, open, close, ask: send, _answer: t => answer(t) };
+  return { init, setLevel, notify, scan, offerPredict, open, close, ask: send, _answer: t => answer(t) };
 })();

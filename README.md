@@ -57,16 +57,18 @@ Pak otevři `http://localhost:8123`.
 | Vrátit původní kód | ↺ Původní kód | |
 | Zobrazit celou loď / přejít na jiný systém | ⌖ Celá loď | |
 | Zvuk zapnout / vypnout | 🔊 v horní liště | |
+| Průvodce „O hře“ (příběh, cíl, jak hrát; novému kapitánovi se otevře sám) | ❔ v horní liště | `Esc` zavře |
 | Lodní deník | 📜 v horní liště | `↑` `↓` mezi záznamy, `Esc` zavře |
 | Odznaky | 🏅 v horní liště | |
 | Pískoviště (volný Python) | 🧪 v horní liště | `Ctrl+Enter` spustí, `Esc` zavře |
+| Simulátor štítu (mise navíc) | 🎮 v horní liště | `Ctrl+Enter` spustí průlet, `Esc` zavře |
 | Skrýt / zobrazit panel se systémem | ▴ Skrýt | |
 
 U každého systému najdeš záložky **Hlášení závady**, **Kodex** (výklad učiva), **Úkol** a **Nápověda**. Nápovědy se odkrývají postupně a poslední z nich obsahuje řešení.
 
 ### Odznaky
 
-Za pokrok a dobré návyky získává kapitán **odznaky** (🏅 v horní liště, celkem 16). Jsou ve dvou skupinách:
+Za pokrok a dobré návyky získává kapitán **odznaky** (🏅 v horní liště, celkem 19). Jsou ve dvou skupinách:
 
 - **Cesta lodí:** milníky osnovy, například základy Pythonu, cykly, funkce, OOP a celá hra.
 - **Dovednosti a přístup:**
@@ -75,13 +77,30 @@ Za pokrok a dobré návyky získává kapitán **odznaky** (🏅 v horní lišt�
   - vytrvalost (oprava po 5 a více pokusech);
   - pět různých druhů chyb („chyba je učitel“);
   - dobře položené dotazy na Métis;
-  - pískoviště, lodní deník a export postupu.
+  - pískoviště, lodní deník a export postupu;
+  - deset správných tipů v „Co se stane?“;
+  - první splněná mise simulátoru a tři hvězdy ve všech misích.
 
 Nový odznak se ohlásí oznámením vlevo dole. Odznaky se ukládají s postupem a přenášejí exportem.
 
 ### Pískoviště
 
 **Pískoviště** (🧪 v horní liště) je volný Python mimo opravy lodi: nic se nehodnotí ani nepočítá do pokusů. Má vlastní editor, terminál s vysvětlením chyb a nabídku **ukázek** ke všem pojmům ze hry (od `print()` po dědičnost), které lze upravovat. Kód se v pískovišti průběžně ukládá.
+
+### Simulátor štítu
+
+**Simulátor štítu Aigis** (🎮 v horní liště) nabízí šest nepovinných misí mimo 21 oprav. Hráč napíše program, který v každém kole rozhodne, který ze tří sektorů štítu zapnout, a pak sleduje, jak jeho štít odráží asteroidy. Mise se odemykají opravou systémů a kopírují osnovu:
+
+| Mise | Odemkne se po systému | Procvičí |
+|---|---|---|
+| 1 · Tři emitory | 6 Thermos | `if` / `elif` / `else` |
+| 2 · Kámen, nebo led? | 7 Kleis | `and` / `or`, hospodaření s energií |
+| 3 · Roj | 9 Hélios | seznam, `for`, počítadla |
+| 4 · Váha kamenů | 12 Mnémé | funkce s `return`, slovník |
+| 5 · Rušené senzory | 13 Aigis | `try` / `except`, `int()` |
+| 6 · Mnoho tváří | 19 Chimaira | dědičnost, abstraktní třída, polymorfismus |
+
+Každý průlet má náhodná data, takže program musí fungovat obecně. Záznam pod animací ukazuje pro každé kolo data, rozhodnutí programu a výsledek; když šlo kolo zvládnout lépe, prozradí, který sektor byl lepší. Hodnocení je relativní: **3 hvězdy** znamenají, že líp to s danými asteroidy nešlo. Nejlepší výsledek a kód každé mise se ukládají s postupem.
 
 ### Cut scény
 
@@ -104,6 +123,8 @@ Pod každým dotazem uvidíš, které části se povedly.
 Métis si **pamatuje rozhovor**. Na doplňující otázku jako „a co dál?“, „nerozumím“, „proč?“ nebo „pořád to nejde“ naváže na předchozí odpověď. Program přitom znovu prověří, a když se hráč netrefí ani napodruhé, přidává postupně víc pomoci (stále bez hotového řešení). Doplňující otázka přebírá kontext i konkrétnost z rozhovoru, a proto ji Métis označí „navazuje“.
 
 Métis také zná **typické omyly** každého levelu, například `celkem = 0` uvnitř cyklu, `2 ^ 10` místo mocniny, `/` místo `//`, chybějící `self` nebo `return` uvnitř cyklu. Po spuštění programu prohlédne kód. Když v něm takový omyl najde, upozorní bublinou ještě dřív, než hráč klikne na Opravit systém, a cíleně se k němu vrátí i v odpovědích.
+
+Při otevření neopraveného systému Métis občas nabídne hádanku **„Co se stane?“**: ukáže krátký kód k učivu levelu a hráč tipuje ze tří možností, co vypíše. Po tipu vysvětlí, proč to tak je. Hádanku si lze kdykoli vyžádat odkazem **Co se stane?** pod oknem Métis. Ke každému levelu jsou dvě hádanky a do odznaku se počítá jen první tip.
 
 Métis není skutečný jazykový model: běží offline a nic nikam neposílá.
 

@@ -172,6 +172,10 @@ for m in [Stit("Aigis"), Reaktor("Pyr")]:
       if (e.key === "Escape" && !box.classList.contains("hidden")) close();
     });
     setupEditor();
+    // Okno se otevírá animací se zmenšením: editor si během ní změří menší výšku řádku
+    // a kurzor by pak neseděl na řádcích. Po doběhnutí animace proto rozměry přeměří.
+    box.querySelector(".sandbox-card").addEventListener("animationend", e => { if (e.target === e.currentTarget) editor.refresh(); });
+    if (document.fonts) document.fonts.ready.then(() => editor.refresh());
   }
 
   function setupEditor() {
@@ -187,6 +191,7 @@ for m in [Stit("Aigis"), Reaktor("Pyr")]:
         }
       });
       cm.on("change", () => { clearErr(); ctx.setCode(cm.getValue()); });
+      cm.on("focus", () => cm.refresh());   // pojistka: přeměřit řádky, kdyby se okno mezitím změnilo
       cm.on("keydown", (c, e) => { if (e.key.length === 1 || e.key === "Backspace" || e.key === "Enter") sfx("key"); });
       editor = {
         get: () => cm.getValue(), set: v => cm.setValue(v), focus: () => cm.focus(), refresh: () => cm.refresh(),
@@ -235,6 +240,7 @@ for m in [Stit("Aigis"), Reaktor("Pyr")]:
   function open() {
     el.box.classList.remove("hidden");
     setTimeout(() => { editor.refresh(); editor.focus(); }, 30);
+    setTimeout(() => editor.refresh(), 450);   // po doběhnutí úvodní animace okna
   }
   function close() { el.box.classList.add("hidden"); }
 

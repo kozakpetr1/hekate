@@ -20,6 +20,8 @@ HEKATE.Save = (function () {
       flags: {},              // jednorázové události: { exported, sandbox }
       goodQuestions: 0,       // počet dotazů na Métis s hodnocením 3/3
       sandbox: null,          // kód v pískovišti
+      predict: {},            // { "level:otázka": true/false } první tip u „Co se stane?“
+      sim: {},                // { [mise]: { stars, code } } simulátor štítu
       code: {}                // { [id]: rozepsaný kód }
     };
   }
@@ -88,6 +90,17 @@ HEKATE.Save = (function () {
     get goodQuestions() { return data.goodQuestions || 0; },
     get sandbox() { return data.sandbox; },
     setSandbox(code) { data.sandbox = code; persist(); },
+
+    /* „Co se stane?“ – počítá se jen první tip */
+    predicted(key) { return key in (data.predict || {}); },
+    setPredict(key, ok) { data.predict = data.predict || {}; if (!(key in data.predict)) { data.predict[key] = !!ok; persist(); } },
+    predictCorrect() { return Object.values(data.predict || {}).filter(Boolean).length; },
+
+    /* simulátor štítu */
+    simStars(id) { return ((data.sim || {})[id] || {}).stars || 0; },
+    setSimStars(id, n) { data.sim = data.sim || {}; const m = data.sim[id] = data.sim[id] || {}; if (n > (m.stars || 0)) { m.stars = n; persist(); } },
+    simCode(id) { return ((data.sim || {})[id] || {}).code; },
+    setSimCode(id, code) { data.sim = data.sim || {}; (data.sim[id] = data.sim[id] || {}).code = code; persist(); },
 
     getCode(id) { return data.code[id]; },
     setCode(id, code) { data.code[id] = code; persist(); },

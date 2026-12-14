@@ -38,10 +38,17 @@ js/
   cutscene-data.js  – hlášky kapitána a Métis + efekt a ohnisko kamery pro scénu každého systému
   cutscene.js       – přehrávač cut scén po opravě (kresba ze SystemView.art, skenovací pruh, efekty,
                       bubliny); přeskočení klik/mezerník/Esc; „hekate.cutscenes“ = automatické přehrávání
-  badges.js         – 16 odznaků (osnova + dovednosti); podmínky se počítají z uloženého postupu,
+  guide.js          – průvodce „O hře“ (❔ v horní liště): příběh, cíl, jak opravit systém, Métis, co je na palubě,
+                      ovládání a uložení postupu; kapitoly vlevo, obsah se posouvá
+  badges.js         – 19 odznaků (osnova + dovednosti); podmínky se počítají z uloženého postupu,
                       nové se ohlásí oznámením vlevo dole; okno se seznamem
   sandbox.js        – pískoviště: volný Python s vlastním editorem a terminálem, ukázky k osnově,
                       kód se ukládá do profilu (sandbox)
+  simulator-data.js – 6 misí simulátoru štítu: zadání, výchozí kód, generátor kol (gen), referenční
+                      rozhodnutí (best) a systém, který misi odemkne (unlock)
+  simulator.js      – simulátor štítu Aigis: Python harness (_hk_sim) spustí program hráče pro všechna kola
+                      najednou, JS pak průlet přehraje jako animaci; hodnocení 0–3 ★ relativně k nejlepšímu
+                      možnému výsledku; hvězdy a kód misí v profilu (sim)
   python-engine.js  – načtení Pyodide, běh kódu, zachycení výstupu, limit kroků, české vysvětlení chyb, REPL
   metis.js          – palubní AI Métis (předstíraná, offline): rozpozná typ dotazu, ohodnotí jeho kvalitu
                       (kontext / konkrétnost / cíl), potichu prověří kód hráče a složí odpověď; nikdy nedá řešení.
@@ -50,6 +57,8 @@ js/
                       mrká, při odpovědi hýbe ústy, občas zarušení
   metis-mistakes.js – katalog typických omylů (obecné + pro každý z 21 levelů): statická kontrola kódu
                       bez spuštění; vrací řádek, číslo úkolu a návodnou poznámku (nikdy řešení)
+  predict-data.js   – hádanky „Co se stane?“: 2 ke každému levelu (kód, 3 možnosti, správná, vysvětlení);
+                      správnost ověřena spuštěním v Pythonu; první tipy v profilu (predict)
   metis-data.js     – znalosti Métis: slovník pojmů (vysvětlení + příklad) a ke každému úkolu všech 21 levelů
                       jedna navádějící otázka; nový level = přidat položku do LEVELS
   levels/

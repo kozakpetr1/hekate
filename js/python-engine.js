@@ -227,6 +227,14 @@ def _hk_repl(line):
   const run = source => JSON.parse(fnRun(source));
   const check = checkSrc => JSON.parse(fnCheck(checkSrc));
   const repl = line => JSON.parse(fnRepl(line));
+  /** Doplní do jádra další pythonové definice (např. simulátor). */
+  const define = src => pyodide.runPython(src);
+  /** Zavolá pythonovou funkci, která vrací JSON, a výsledek rozbalí. */
+  function callJson(name, ...args) {
+    const fn = pyodide.globals.get(name);
+    if (!fn) throw new Error(`Funkce ${name} v jádře Pythonu neexistuje.`);
+    try { return JSON.parse(fn(...args)); } finally { fn.destroy && fn.destroy(); }
+  }
 
   /* ---------- české vysvětlení chyb ---------- */
   function explain(err) {
@@ -261,6 +269,11 @@ def _hk_repl(line):
       return "Python nerozumí zápisu na tomto řádku. Zkontroluj uvozovky, závorky, dvojtečky, odsazení a jestli jméno proměnné neobsahuje mezeru.";
     }
 
+    if (t === "TypeError" && (match = m.match(/instantiate abstract class (\w+).*?method(?:s)? '?([\w', ]+?)'?$/)))
+      return `Třída <code>${match[1]}</code> je pořád abstraktní: chybí jí metoda <code>${match[2].replace(/'/g, "")}</code>, kterou předepisuje rodič. Doplň ji do třídy, pak z ní půjde vytvořit objekt.`;
+    if (t === "TypeError" && /instantiate abstract class/.test(m))
+      return "Z abstraktní třídy nejde vytvořit objekt. Potomek musí doplnit všechny metody označené @abstractmethod.";
+
     const map = {
       TypeError: "Operace s nevhodným datovým typem – např. sčítáš text a číslo, nebo voláš funkci se špatným počtem argumentů.",
       ValueError: "Hodnota má správný typ, ale nesmyslný obsah – např. <code>int(\"abc\")</code>.",
@@ -284,5 +297,5 @@ def _hk_repl(line):
     return d[a.length][b.length] <= 2;
   }
 
-  return { init, ready, run, check, repl, explain };
+  return { init, ready, run, check, repl, explain, define, callJson };
 })();
