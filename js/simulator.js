@@ -177,6 +177,8 @@ def _hk_sim(source, spec_json):
             <div class="editor-wrap sim-editor"><textarea class="sim-code" spellcheck="false"></textarea></div>
             <div class="sim-tools">
               <button type="button" class="btn btn-ghost sim-reset" title="Vrátit výchozí kód mise">Výchozí kód</button>
+              <button type="button" class="btn btn-ghost btn-icon sim-copy" title="Kopírovat kód do schránky" aria-label="Kopírovat kód">⧉</button>
+              <button type="button" class="btn btn-ghost btn-icon sim-save" title="Stáhnout kód jako soubor .py" aria-label="Stáhnout kód">⤓</button>
               <span class="sb-spacer"></span>
               <button type="button" class="btn sim-run" title="Spustit průlet (Ctrl+Enter)">▶ Spustit průlet</button>
             </div>
@@ -225,6 +227,22 @@ def _hk_sim(source, spec_json):
     box.querySelector(".sim-reset").addEventListener("click", () => {
       if (!cur || !confirm("Vrátit výchozí kód mise? Tvůj kód se přepíše.")) return;
       editor.set(cur.starter);
+    });
+    box.querySelector(".sim-copy").addEventListener("click", e => {
+      const btn = e.currentTarget;
+      HEKATE.CodeShare.copy(editor.get()).then(ok => HEKATE.CodeShare.flash(btn, ok ? "✔" : "✖"));
+    });
+    box.querySelector(".sim-save").addEventListener("click", e => {
+      if (!cur) return;
+      HEKATE.CodeShare.download(`hekate-simulator-${cur.id}-${HEKATE.CodeShare.slug(cur.title)}.py`, editor.get(), [
+        `HEKATÉ · Simulátor štítu · mise ${cur.id}: ${cur.title}`,
+        ...(cur.mode === "func"
+          ? ["Pozor: funkci stit() volá simulátor a dodává jí data o asteroidech" + (cur.objects ? " (i třídy Teleso, Kamen, Led)." : "."),
+             "Mimo hru ji musíš zavolat sám, např. print(stit(...))."]
+          : ["Pozor: data o asteroidech (např. proměnnou " + (cur.id === 3 ? "asteroidy" : "vyska") + ") dodává simulátor v každém kole.",
+             "Mimo hru je musíš doplnit sám, jinak kód skončí chybou NameError."])
+      ]);
+      HEKATE.CodeShare.flash(e.currentTarget, "✔");
     });
     el.list.addEventListener("click", e => {
       const b = e.target.closest("[data-m]");

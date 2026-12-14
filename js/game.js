@@ -87,6 +87,14 @@
     $("#btn-run").addEventListener("click", runCode);
     $("#btn-check").addEventListener("click", checkCode);
     $("#btn-reset-code").addEventListener("click", resetCode);
+    $("#btn-copy-code").addEventListener("click", copyCode);
+    $("#btn-save-code").addEventListener("click", saveCode);
+    $("#btn-max-code").addEventListener("click", () => toggleMax());
+    document.addEventListener("keydown", e => {
+      if (e.key !== "Escape" || !document.querySelector(".col-right.code-max")) return;
+      if (document.querySelector('[aria-modal="true"]:not(.hidden)')) return;   // Esc patří otevřenému oknu
+      toggleMax(false);
+    });
     $("#btn-clear").addEventListener("click", () => $("#terminal").innerHTML = "");
     $("#btn-reset").addEventListener("click", resetProfile);
     $("#btn-export").addEventListener("click", exportProgress);
@@ -230,6 +238,7 @@
     openLevel.predictTimer = setTimeout(() => HEKATE.Metis.offerPredict(), 4000);
     if (S.isCompleted(id)) markTasks(Infinity);
     showTab("damage");
+    updateShareLock();
 
     setCode(S.getCode(id) ?? level.starterCode);
     clearErrorLine();
@@ -289,7 +298,7 @@
         set: v => { clearErrorLine(); cm.setValue(v); cm.clearHistory(); },
         markLine: n => { cm.addLineClass(n - 1, "wrap", "cm-error-line"); cm.scrollIntoView({ line: n - 1, ch: 0 }, 60); },
         unmarkLine: n => cm.removeLineClass(n - 1, "wrap", "cm-error-line"),
-        refresh: () => cm.refresh()
+        refresh: () => cm.refresh(), focus: () => cm.focus()
       };
       setTimeout(() => cm.refresh(), 50);
     } else { // záloha bez CodeMirroru
@@ -311,6 +320,58 @@
     S.clearCode(level.id);
     setCode(level.starterCode);
     term("Kód obnoven do původního (poškozeného) stavu.", "t-sys");
+  }
+
+  /* ---------------- rozbalení, kopírování, stažení ---------------- */
+  function toggleMax(on) {
+    const col = $(".col-right");
+    on = on ?? !col.classList.contains("code-max");
+    col.classList.toggle("code-max", on);
+    document.body.classList.toggle("code-max-on", on);
+    const b = $("#btn-max-code");
+    b.textContent = on ? "⤡" : "⤢";
+    b.title = on ? "Zmenšit editor zpět (Esc)" : "Rozbalit editor na celou obrazovku";
+    b.setAttribute("aria-pressed", on);
+    HEKATE.Sfx.play("whoosh");
+    // editor změnil velikost: přeměřit hned i po doběhnutí přechodu
+    editor.refresh(); setTimeout(() => editor.refresh(), 260);
+    if (editor.focus) editor.focus();
+  }
+
+  // Hotové řešení se dá sdílet až po opravě systému, ať si ho spolužáci jen tak nepředávají.
+  function shareLocked() { return !level || !S.isCompleted(level.id); }
+  function updateShareLock() {
+    const lock = shareLocked();
+    for (const [sel, what] of [["#btn-copy-code", "Kopírovat kód do schránky"], ["#btn-save-code", "Stáhnout kód jako soubor .py"]]) {
+      const b = $(sel);
+      b.classList.toggle("locked", lock);
+      b.title = lock ? what + " – odemkne se po opravě systému" : what;
+    }
+  }
+  function lockedMsg() {
+    term("Kód si můžeš zkopírovat nebo stáhnout, až tento systém opravíš.", "t-sys");
+  }
+
+  function copyCode() {
+    if (shareLocked()) return lockedMsg();
+    HEKATE.CodeShare.copy(editor.get()).then(ok => {
+      HEKATE.CodeShare.flash($("#btn-copy-code"), ok ? "✔" : "✖");
+      term(ok ? "Kód zkopírován do schránky." : "Kopírování se nepovedlo. Označ kód (Ctrl+A) a zkopíruj ho ručně (Ctrl+C).", ok ? "t-ok" : "t-fail");
+    });
+  }
+
+  function saveCode() {
+    if (shareLocked()) return lockedMsg();
+    const meta = HEKATE.roadmap.find(r => r.id === level.id);
+    const nn = String(level.id).padStart(2, "0");
+    const base = (level.file || meta.key + ".py").replace(/\.py$/, "");
+    const file = HEKATE.CodeShare.download(`hekate-${nn}-${HEKATE.CodeShare.slug(base)}.py`, editor.get(), [
+      `HEKATÉ · systém ${nn} ${meta.name} (${meta.role})`,
+      level.title,
+      S.profile && S.profile.name ? `Kapitán: ${S.profile.name}` : ""
+    ]);
+    HEKATE.CodeShare.flash($("#btn-save-code"), "✔");
+    term("Kód uložen do souboru " + file + ". Spustíš ho i v běžném Pythonu.", "t-ok");
   }
 
   /* ---------------- terminál ---------------- */
@@ -379,6 +440,7 @@
     HEKATE.Sfx.play("repair");
     HEKATE.Badges.check();
     setAlarm(false);
+    updateShareLock();
     showShipView("system");
     updateHull();
     const lvl = level;

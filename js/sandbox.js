@@ -7,7 +7,7 @@
 window.HEKATE = window.HEKATE || {};
 
 HEKATE.Sandbox = (function () {
-  let ctx = null, el = {}, editor = null, errLine = null;
+  let ctx = null, el = {}, editor = null, errLine = null, fileName = "piskoviste.py";
 
   const WELCOME = `# Pískoviště – tady nic neopravuješ, jen zkoušíš.
 # Napiš libovolný Python a spusť ho (Ctrl+Enter).
@@ -136,6 +136,9 @@ for m in [Stit("Aigis"), Reaktor("Pyr")]:
             <option value="">📂 Ukázky…</option>
             ${EXAMPLES.map((e, i) => `<option value="${i}">${esc(e.t)}</option>`).join("")}
           </select>
+          <button type="button" class="btn btn-ghost sb-load" title="Otevřít soubor .py z počítače">📂 Načíst .py</button>
+          <button type="button" class="btn btn-ghost btn-icon sb-copy" title="Kopírovat kód do schránky" aria-label="Kopírovat kód">⧉</button>
+          <button type="button" class="btn btn-ghost btn-icon sb-save" title="Stáhnout kód jako soubor .py" aria-label="Stáhnout kód">⤓</button>
           <span class="sb-spacer"></span>
           <button type="button" class="btn btn-ghost sb-clear" title="Vymazat výstup terminálu">Vyčistit výstup</button>
           <button type="button" class="btn btn-ghost sb-new" title="Prázdný soubor">Nový</button>
@@ -155,9 +158,22 @@ for m in [Stit("Aigis"), Reaktor("Pyr")]:
     box.querySelector(".lb-close").addEventListener("click", close);
     box.querySelector(".sb-run").addEventListener("click", run);
     box.querySelector(".sb-clear").addEventListener("click", () => { el.term.innerHTML = ""; });
+    box.querySelector(".sb-load").addEventListener("click", load);
+    box.querySelector(".sb-copy").addEventListener("click", e => {
+      const btn = e.currentTarget;
+      HEKATE.CodeShare.copy(editor.get()).then(ok => {
+        HEKATE.CodeShare.flash(btn, ok ? "✔" : "✖");
+        if (!ok) line("Kopírování se nepovedlo. Označ kód (Ctrl+A) a zkopíruj ho ručně (Ctrl+C).", "t-fail");
+      });
+    });
+    box.querySelector(".sb-save").addEventListener("click", e => {
+      const f = HEKATE.CodeShare.download(fileName, editor.get());
+      HEKATE.CodeShare.flash(e.currentTarget, "✔");
+      line("Kód uložen do souboru " + f + ".", "t-ok");
+    });
     box.querySelector(".sb-new").addEventListener("click", () => {
       if (editor.get().trim() && !confirm("Začít s prázdným souborem? Současný kód v pískovišti se ztratí.")) return;
-      editor.set(""); editor.focus();
+      editor.set(""); fileName = "piskoviste.py"; editor.focus();
     });
     el.sel.addEventListener("change", () => {
       const ex = EXAMPLES[el.sel.value];
@@ -166,7 +182,7 @@ for m in [Stit("Aigis"), Reaktor("Pyr")]:
       const cur = editor.get().trim();
       if (cur && cur !== WELCOME.trim() && !EXAMPLES.some(e => e.c.trim() === cur) &&
           !confirm(`Nahradit současný kód ukázkou „${ex.t}“?`)) return;
-      editor.set(ex.c); editor.focus();
+      editor.set(ex.c); fileName = "piskoviste.py"; editor.focus();
     });
     document.addEventListener("keydown", e => {
       if (e.key === "Escape" && !box.classList.contains("hidden")) close();
@@ -219,7 +235,7 @@ for m in [Stit("Aigis"), Reaktor("Pyr")]:
     if (!HEKATE.Py.ready()) { line("Jádro Pythonu se ještě načítá, chvíli strpení…", "t-sys"); return; }
     clearErr();
     if (el.term.childElementCount) line("", "t-sep");
-    line("$ python piskoviste.py", "t-cmd");
+    line("$ python " + fileName, "t-cmd");
     const res = HEKATE.Py.run(editor.get());
     if (res.output) line(res.output.replace(/\n$/, ""), "t-out");
     else if (!res.error) line("(program nic nevypsal)", "t-sys");
@@ -234,6 +250,19 @@ for m in [Stit("Aigis"), Reaktor("Pyr")]:
       ctx.onError && ctx.onError(err.type);
     } else sfx("run");
     ctx.onRun && ctx.onRun();
+  }
+
+  function load() {
+    HEKATE.CodeShare.pickFile().then(f => {
+      if (!f) return;
+      const cur = editor.get().trim();
+      if (cur && cur !== WELCOME.trim() && !EXAMPLES.some(e => e.c.trim() === cur) &&
+          !confirm(`Nahradit současný kód souborem „${f.name}“?`)) return;
+      editor.set(f.text);
+      fileName = /\.py$/i.test(f.name) ? f.name : f.name.replace(/\.[^.]*$/, "") + ".py";
+      line(`Načten soubor ${f.name}. Spustíš ho tlačítkem ▶ Spustit nebo Ctrl+Enter.`, "t-sys");
+      editor.focus();
+    });
   }
 
   function init(c) { ctx = c; mount(); }

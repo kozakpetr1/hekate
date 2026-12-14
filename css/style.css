@@ -305,7 +305,24 @@ body {
 .editor-panel .btn:not(.btn-primary):not(.btn-ghost):hover:not(:disabled) { background: rgba(57,255,136,.22); box-shadow: 0 0 16px rgba(57,255,136,.35); }
 .editor-panel .btn-ghost { border-color: rgba(57,255,136,.35); color: #7fbf9c; }
 .editor-panel .btn-ghost:hover:not(:disabled) { color: #c9ffe2; background: rgba(57,255,136,.08); }
-.editor-actions { display: flex; gap: 8px; }
+.editor-actions { display: flex; gap: 8px; align-items: center; }
+.code-tools { display: flex; gap: 4px; margin-right: 4px; }
+.btn-icon { padding: 5px 9px; min-width: 34px; font-size: 16px; line-height: 1; }
+.btn-icon.locked { opacity: .45; }
+.btn-icon.cs-flash, .btn.cs-flash { color: #7dffb8 !important; border-color: rgba(57,255,136,.8) !important; }
+
+/* rozbalený editor: pravý sloupec (editor + terminál) přes celou obrazovku */
+.col-right.code-max {
+  position: fixed; inset: 14px; z-index: 30;
+  background: #04050b; border-radius: var(--radius);
+  box-shadow: 0 0 0 14px #04050b, 0 0 0 100vmax rgba(3,3,10,.86);
+  animation: fadein .2s;
+}
+.col-right.code-max .editor-panel { flex: 1 1 68%; }
+.col-right.code-max .terminal-panel { flex: 1 1 32%; min-height: 140px; }
+@media (max-width: 1000px) { .col-right.code-max { overflow-y: auto; } }
+/* na užší obrazovce se do hlavičky editoru nevejde všechno: „Původní kód“ jen jako ikona */
+@media (min-width: 1001px) and (max-width: 1180px) { .editor-panel .btn-lbl { display: none; } }
 .file-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--flame); box-shadow: 0 0 8px var(--flame); }
 #file-name { font-family: var(--f-code); text-transform: none; letter-spacing: 0; color: var(--text); }
 .editor-wrap {

@@ -81,6 +81,9 @@ HEKATE.Guide = (function () {
         <tr><td>Spustit program</td><td>▶ Spustit · <kbd>Ctrl</kbd>+<kbd>Enter</kbd></td></tr>
         <tr><td>Ověřit opravu</td><td>⚒ Opravit systém · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd></td></tr>
         <tr><td>Vrátit původní kód</td><td>↺ Původní kód</td></tr>
+        <tr><td>Editor na celou obrazovku</td><td>⤢ v hlavičce editoru · <kbd>Esc</kbd> zmenší</td></tr>
+        <tr><td>Kopírovat / stáhnout kód (.py)</td><td>⧉ / ⤓ v hlavičce editoru · u úkolu až po opravě systému</td></tr>
+        <tr><td>Otevřít vlastní soubor .py</td><td>📂 Načíst .py v pískovišti</td></tr>
         <tr><td>Odsazení bloku</td><td><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> (4 mezery)</td></tr>
         <tr><td>Rychlý příkaz Pythonu</td><td>řádek <code>&gt;&gt;&gt;</code> pod terminálem</td></tr>
         <tr><td>Celá loď / jiný systém</td><td>⌖ Celá loď</td></tr>

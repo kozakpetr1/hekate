@@ -55,6 +55,8 @@ Pak otevři `http://localhost:8123`.
 | Spustit program | ▶ Spustit | `Ctrl+Enter` |
 | Ověřit opravu systému | ⚒ Opravit systém | `Ctrl+Shift+Enter` |
 | Vrátit původní kód | ↺ Původní kód | |
+| Rozbalit editor (s terminálem) na celou obrazovku | ⤢ v hlavičce editoru | `Esc` zmenší |
+| Kopírovat kód / stáhnout ho jako `.py` | ⧉ / ⤓ v hlavičce editoru (u úkolu až po opravě systému) | |
 | Zobrazit celou loď / přejít na jiný systém | ⌖ Celá loď | |
 | Zvuk zapnout / vypnout | 🔊 v horní liště | |
 | Průvodce „O hře“ (příběh, cíl, jak hrát; novému kapitánovi se otevře sám) | ❔ v horní liště | `Esc` zavře |
@@ -85,7 +87,13 @@ Nový odznak se ohlásí oznámením vlevo dole. Odznaky se ukládají s postupe
 
 ### Pískoviště
 
-**Pískoviště** (🧪 v horní liště) je volný Python mimo opravy lodi: nic se nehodnotí ani nepočítá do pokusů. Má vlastní editor, terminál s vysvětlením chyb a nabídku **ukázek** ke všem pojmům ze hry (od `print()` po dědičnost), které lze upravovat. Kód se v pískovišti průběžně ukládá.
+**Pískoviště** (🧪 v horní liště) je volný Python mimo opravy lodi: nic se nehodnotí ani nepočítá do pokusů. Má vlastní editor, terminál s vysvětlením chyb a nabídku **ukázek** ke všem pojmům ze hry (od `print()` po dědičnost), které lze upravovat. Kód se v pískovišti průběžně ukládá. Tlačítkem **📂 Načíst .py** si žák otevře vlastní soubor nebo kód od spolužáka, tlačítky ⧉ a ⤓ kód zkopíruje nebo stáhne.
+
+### Sdílení kódu
+
+Kód z úkolu, pískoviště i simulátoru lze zkopírovat do schránky (⧉) nebo stáhnout jako soubor `.py` (⤓). Soubor vzniká přímo v prohlížeči, nic se nikam neposílá. Stažený soubor má nahoře v komentáři systém, název úkolu, jméno kapitána a datum. Kód z úkolů běží i v běžném Pythonu. Kód ze simulátoru potřebuje data, která dodává simulátor, což hlavička souboru připomíná.
+
+U úkolů se kopírování a stažení odemkne **až po opravě systému**, aby si žáci jen tak nepředávali hotová řešení (běžné Ctrl+C v editoru samozřejmě funguje dál).
 
 ### Simulátor štítu
 

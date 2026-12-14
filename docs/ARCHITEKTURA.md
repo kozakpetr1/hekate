@@ -42,6 +42,8 @@ js/
                       ovládání a uložení postupu; kapitoly vlevo, obsah se posouvá
   badges.js         – 19 odznaků (osnova + dovednosti); podmínky se počítají z uloženého postupu,
                       nové se ohlásí oznámením vlevo dole; okno se seznamem
+  codeshare.js      – sdílení kódu: stažení .py (s hlavičkou v komentáři), kopírování do schránky
+                      (se zálohou přes execCommand), výběr souboru .py; vše offline
   sandbox.js        – pískoviště: volný Python s vlastním editorem a terminálem, ukázky k osnově,
                       kód se ukládá do profilu (sandbox)
   simulator-data.js – 6 misí simulátoru štítu: zadání, výchozí kód, generátor kol (gen), referenční

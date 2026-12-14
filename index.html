@@ -129,7 +129,12 @@
           <div class="panel-head">
             <span class="panel-title"><span class="file-dot"></span><span id="file-name">faros.py</span></span>
             <div class="editor-actions">
-              <button id="btn-reset-code" class="btn btn-ghost" type="button" title="Vrátit původní poškozený kód">↺ Původní kód</button>
+              <span class="code-tools">
+                <button id="btn-copy-code" class="btn btn-ghost btn-icon" type="button" title="Kopírovat kód do schránky" aria-label="Kopírovat kód">⧉</button>
+                <button id="btn-save-code" class="btn btn-ghost btn-icon" type="button" title="Stáhnout kód jako soubor .py" aria-label="Stáhnout kód">⤓</button>
+                <button id="btn-max-code" class="btn btn-ghost btn-icon" type="button" title="Rozbalit editor na celou obrazovku" aria-label="Rozbalit editor" aria-pressed="false">⤢</button>
+              </span>
+              <button id="btn-reset-code" class="btn btn-ghost" type="button" title="Vrátit původní poškozený kód">↺<span class="btn-lbl"> Původní kód</span></button>
               <button id="btn-run" class="btn" type="button" title="Ctrl+Enter">▶ Spustit</button>
               <button id="btn-check" class="btn btn-primary" type="button" title="Ctrl+Shift+Enter">⚒ Opravit systém</button>
             </div>
@@ -207,6 +212,7 @@
   <script src="js/cutscene.js"></script>
   <script src="js/guide.js"></script>
   <script src="js/badges.js"></script>
+  <script src="js/codeshare.js"></script>
   <script src="js/sandbox.js"></script>
   <script src="js/simulator-data.js"></script>
   <script src="js/simulator.js"></script>
