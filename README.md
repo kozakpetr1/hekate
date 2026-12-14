@@ -83,6 +83,10 @@ Nový odznak se ohlásí oznámením vlevo dole. Odznaky se ukládají s postupe
 
 **Pískoviště** (🧪 v horní liště) je volný Python mimo opravy lodi: nic se nehodnotí ani nepočítá do pokusů. Má vlastní editor, terminál s vysvětlením chyb a nabídku **ukázek** ke všem pojmům ze hry (od `print()` po dědičnost), které lze upravovat. Kód se v pískovišti průběžně ukládá.
 
+### Cut scény
+
+Po opravě systému se přehraje krátká **scéna**: kamera se přiblíží k poruše, systém se rozsvítí (signál majáku, proudění vzduchu, světlo hvězdy, nárazy do štítu…) a kapitán to okomentuje v bublině, Métis mu odpoví. Scénu přeskočí klik, mezerník nebo Esc. Automatické přehrávání po opravě lze vypnout zaškrtávátkem přímo ve scéně. Každou scénu si lze zpětně pustit v lodním deníku tlačítkem **▶ Přehrát scénu**.
+
 ### Lodní deník
 
 Po každé opravě systému se v **lodním deníku** (📜 v horní liště) obnoví jeden záznam kapitána. Všech 21 záznamů dohromady vypráví příběh plavby: probuzení, poslední zprávu ze Země, postupné „uzdravování“ palubní AI Métis a přistání v Údolí Lété. Zatím neobnovené záznamy jsou poškozené.

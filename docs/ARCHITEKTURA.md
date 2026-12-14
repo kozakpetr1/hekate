@@ -35,6 +35,9 @@ js/
   logbook-data.js   – 21 záznamů lodního deníku (záznam N se odemkne opravou systému N)
   logbook.js        – okno lodního deníku: seznam záznamů, „poškozené“ zamčené záznamy, nový záznam se vypisuje
                       jako z dálnopisu; přečtené záznamy se ukládají (logRead) a jsou součástí exportu
+  cutscene-data.js  – hlášky kapitána a Métis + efekt a ohnisko kamery pro scénu každého systému
+  cutscene.js       – přehrávač cut scén po opravě (kresba ze SystemView.art, skenovací pruh, efekty,
+                      bubliny); přeskočení klik/mezerník/Esc; „hekate.cutscenes“ = automatické přehrávání
   badges.js         – 16 odznaků (osnova + dovednosti); podmínky se počítají z uloženého postupu,
                       nové se ohlásí oznámením vlevo dole; okno se seznamem
   sandbox.js        – pískoviště: volný Python s vlastním editorem a terminálem, ukázky k osnově,

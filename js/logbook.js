@@ -42,7 +42,11 @@ HEKATE.Logbook = (function () {
     box.addEventListener("click", e => { if (e.target === box) close(); });
     box.querySelector(".lb-close").addEventListener("click", close);
     el.list.addEventListener("click", e => { const b = e.target.closest("button[data-id]"); if (b) show(+b.dataset.id); });
-    el.page.addEventListener("click", finishTyping);
+    el.page.addEventListener("click", e => {
+      const b = e.target.closest("[data-play]");
+      if (b) { finishTyping(); HEKATE.Cutscene.play(+b.dataset.play, () => el.page.focus({ preventScroll: true })); return; }
+      finishTyping();
+    });
     document.addEventListener("keydown", e => {
       if (el.box.classList.contains("hidden")) return;
       if (e.key === "Escape") close();
@@ -88,7 +92,8 @@ HEKATE.Logbook = (function () {
     const fresh = !ctx.isRead(id);
     const name = ctx.playerName();
     el.page.innerHTML = `
-      <div class="lb-meta">Záznam ${pad(id)} · rok plavby 214, den ${d.day} · systém ${esc(sys.name)}</div>
+      <div class="lb-meta">Záznam ${pad(id)} · rok plavby 214, den ${d.day} · systém ${esc(sys.name)}
+        ${HEKATE.Cutscene && HEKATE.Cutscene.has(id) ? `<button type="button" class="lb-play" data-play="${id}" title="Přehrát scénu opravy systému ${esc(sys.name)}">▶ Přehrát scénu</button>` : ""}</div>
       <h3 class="lb-entry-title">${esc(d.title)}</h3>
       <div class="lb-text">${d.text.map(p => `<p>${esc(p)}</p>`).join("")}</div>
       <div class="lb-sign">— kapitán ${esc(name)}</div>`;

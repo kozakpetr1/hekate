@@ -495,6 +495,7 @@ HEKATE.SystemView = (function () {
 
   /** Vykreslí systém do kontejneru. fixed = opravený stav. */
   function render(container, meta, fixed) {
+    ensureDefs();
     root = container; current = meta;
     const def = V[meta.key];
     if (!def) { container.innerHTML = ""; return; }
@@ -511,5 +512,35 @@ HEKATE.SystemView = (function () {
     setTimeout(() => svg.classList.remove("repairing"), 1600);
   }
 
-  return { render, repair, keys: () => Object.keys(V) };
+  /* Sdílené definice (kov, záře, šestiúhelníky) v trvale vykresleném SVG na začátku stránky.
+     CSS odkazuje na url(#sv-…); kdyby jediná kopie ležela ve skrytém panelu, prohlížeč by
+     výplně a záře jinde (např. v cut scéně) nevykreslil. */
+  function ensureDefs() {
+    if (document.getElementById("sv-defs")) return;
+    const d = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    d.id = "sv-defs";
+    d.setAttribute("aria-hidden", "true");
+    d.setAttribute("style", "position:absolute;width:0;height:0;overflow:hidden");
+    d.innerHTML = `<defs>
+      <linearGradient id="sv-metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e2a4c"/><stop offset=".5" stop-color="#1b1833"/><stop offset="1" stop-color="#262140"/></linearGradient>
+      <pattern id="sv-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0 H0 V20" fill="none" stroke="#5ee6ff" stroke-opacity=".07"/></pattern>
+      <filter id="sv-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <pattern id="sv-hex" width="12" height="20.8" patternUnits="userSpaceOnUse"><path d="M6 0 L12 3.5 V10.4 L6 13.9 L0 10.4 V3.5Z M6 13.9 V20.8" fill="none" stroke="currentColor" stroke-width=".8"/></pattern>
+    </defs>`;
+    document.body.prepend(d);
+  }
+
+  /** Samotná kresba systému (souřadnice 0–420 × 0–240) pro jiné pohledy, např. cut scénu.
+      Vložené přechody dostanou vlastní id (prefix), aby nekolidovaly s panelem. */
+  function art(meta, prefix = "cs") {
+    ensureDefs();
+    const def = V[meta.key];
+    if (!def) return null;
+    const inner = def.draw()
+      .replace(/id="sv-(?!metal|grid|glow|hex)([\w-]+)"/g, `id="${prefix}-$1"`)
+      .replace(/url\(#sv-(?!metal|grid|glow|hex)([\w-]+)\)/g, `url(#${prefix}-$1)`);
+    return { inner, bad: def.bad, good: def.good };
+  }
+
+  return { render, repair, art, ensureDefs, keys: () => Object.keys(V) };
 })();

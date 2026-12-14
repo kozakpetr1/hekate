@@ -92,6 +92,14 @@
       onAsk: id => S.addMetis(id),
       onGoodQuestion: () => { S.addGoodQuestion(); HEKATE.Badges.check(); }, getAsked: id => S.getMetis(id)
     });
+    let metisFaceUrl = "";
+    HEKATE.Cutscene.init({
+      profile: () => S.profile,
+      metisFace: () => {
+        if (!metisFaceUrl && HEKATE.MetisFace) { const c = document.createElement("canvas"); HEKATE.MetisFace.draw(c, "open", 1); metisFaceUrl = c.toDataURL(); }
+        return metisFaceUrl;
+      }
+    });
     HEKATE.Logbook.init({
       isUnlocked: id => S.isCompleted(id), isRead: id => S.isLogRead(id), markRead: id => S.markLogRead(id),
       playerName: () => S.profile ? S.profile.name : "",
@@ -356,7 +364,10 @@
     showShipView("system");
     updateHull();
     const lvl = level;
-    setTimeout(() => celebrate(lvl, stats, wasDone), 1500);   // nejdřív ať je vidět animace opravy
+    const after = () => celebrate(lvl, stats, wasDone);
+    if (!wasDone && HEKATE.Cutscene.has(lvl.id) && HEKATE.Cutscene.autoplay())
+      setTimeout(() => HEKATE.Cutscene.play(lvl.id, after), 1100);   // krátce animace v panelu, pak scéna
+    else setTimeout(after, 1500);                                       // nejdřív ať je vidět animace opravy
   }
 
   function celebrate(lvl, stats, wasDone) {

@@ -110,6 +110,43 @@ HEKATE.Sfx = (function () {
       [784, 987.8, 1174.7].forEach((f, i) => bell(t + i * .14, f, .06, 1.4));
       noise(t, .5, { f: 2500, to: 600, q: 1, vol: .02, attack: .05 });
     },
+    scene(t) {                                   // nástup scény: hluboký nádech a šum
+      tone(t, 55, 2.2, { type: "sine", vol: .14, attack: .8 });
+      tone(t, 82.4, 2.2, { type: "triangle", vol: .05, attack: 1 });
+      noise(t, 1.6, { type: "lowpass", f: 300, to: 1800, vol: .05, attack: .9 });
+    },
+    whoosh(t) {
+      noise(t, .9, { f: 400, to: 4200, q: 1.2, vol: .07, attack: .35 });
+    },
+    hit(t) {                                     // náraz kamene do štítu
+      tone(t, 120, .35, { type: "sine", to: 40, vol: .2, attack: .004 });
+      noise(t, .25, { type: "lowpass", f: 1800, to: 200, vol: .12 });
+      tone(t + .02, 1760, .4, { vol: .03 });
+    },
+    ping(t) {                                    // signál majáku
+      [0, .45, .9].forEach((d, i) => tone(t + d, 1568, .7, { vol: .07 - i * .02, pan: .5 }));
+    },
+    zap(t) {                                     // energie se rozběhne
+      tone(t, 60, 1.1, { type: "sawtooth", to: 240, vol: .05, attack: .3 });
+      noise(t, .8, { f: 900, to: 3000, q: 4, vol: .04, attack: .2 });
+    },
+    data(t) {                                    // rychlé datové cvrlikání
+      for (let i = 0; i < 9; i++) tone(t + i * .07, 900 + Math.random() * 1400, .05, { type: "square", vol: .02 });
+    },
+    hiss(t) {                                    // chlad / pára
+      noise(t, 1.6, { type: "highpass", f: 3000, to: 7000, vol: .06, attack: .25 });
+    },
+    clank(t) {                                   // zapadnutí kovové závory
+      tone(t, 180, .18, { type: "square", to: 70, vol: .07, attack: .002 });
+      noise(t, .08, { f: 2500, q: 3, vol: .08 });
+    },
+    lockon(t) {                                  // zaměřovač zacvakne
+      tone(t, 1318.5, .08, { vol: .05 }); tone(t + .1, 1760, .25, { vol: .05 });
+    },
+    ignite(t) {                                  // zážeh: dunivý nádech
+      noise(t, 2, { type: "lowpass", f: 120, to: 900, vol: .16, attack: .3 });
+      tone(t, 45, 2, { type: "sawtooth", vol: .05, attack: .4 });
+    },
     badge(t) {
       [659.3, 830.6, 987.8, 1318.5].forEach((f, i) => bell(t + i * .08, f, .06, 1.5));
       tone(t, 329.6, .9, { type: "triangle", vol: .05, attack: .05 });
