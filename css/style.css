@@ -1551,3 +1551,9 @@ select.sph-blank option { background: #120a24; }
   .brand-sub { display: none; }
   .sound-toggle { width: 32px; }
 }
+
+/* palubní deska vyplní přesně výšku okna pod lištou, ať je lišta vysoká jakkoli (žádné svislé přetékání) */
+@media (min-width: 1001px) {
+  #screen-deck:not(.hidden) { display: flex; flex-direction: column; height: 100vh; min-height: 0; }
+  #screen-deck .deck { flex: 1; min-height: 0; height: auto; }
+}
