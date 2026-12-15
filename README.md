@@ -61,6 +61,7 @@ Pak otevři `http://localhost:8123`.
 | Zvuk zapnout / vypnout | 🔊 v horní liště | |
 | Průvodce „O hře“ (příběh, cíl, jak hrát; novému kapitánovi se otevře sám) | ❔ v horní liště | `Esc` zavře |
 | Lodní deník | 📜 v horní liště | `↑` `↓` mezi záznamy, `Esc` zavře |
+| Knihovna (řecké mýty a slova ze hry) | 🏛 v horní liště, nebo klik na řecký název systému v zadání | `↑` `↓` mezi hesly, `Esc` zavře |
 | Odznaky | 🏅 v horní liště | |
 | Pískoviště (volný Python) | 🧪 v horní liště | `Ctrl+Enter` spustí, `Esc` zavře |
 | Simulátor štítu (mise navíc) | 🎮 v horní liště | `Ctrl+Enter` spustí průlet, `Esc` zavře |
@@ -136,6 +137,18 @@ Typy úloh: **kvíz**, **co dělá tento kód**, **co se stane** (otázky „Co 
 Body: správně napoprvé 1, napodruhé ½. Hvězdy: ★ od 50 %, ★★ od 70 %, ★★★ od 90 %. **Métis** radí ve třech krocích (obecná rada, konkrétní rada, řešení); kdo si nechá poradit, získá nejvýš dvě hvězdy, ukázané řešení je bez bodu. Nejlepší výsledek okruhu se ukládá s postupem. Za Sfingu jsou dva odznaky: *Sfinžina hádanka* (první okruh) a *Oidipús* (všech 13 okruhů aspoň na ★★).
 
 Úlohy jsou v `js/sphinx-data.js`; všechny výstupy, doplnění a pořadí jsou ověřené spuštěním v Pythonu.
+
+### Knihovna Bibliothéké
+
+**Knihovna** (🏛 v horní liště) vysvětluje řecká jména, která hráč ve hře potká. Má 36 hesel a všechna jsou otevřená od začátku. Na začátku je delší heslo o **Hekaté**: Hésiodova Theogonie, pochodně pro Démétru, bohyně křižovatek a prahů, symboly a proč se po ní jmenuje loď. Další oddíly:
+
+- **Bohové a Titáni:** Métis, Démétér a Persefona, Hélios, Mnémosyné, Prométheus, Moiry;
+- **Bytosti a příšery:** Chiméra, Kerberos, Sfinga;
+- **Hrdinové a lidé:** Oidipús, Perseus, Hérakles, Daidalos, Pýthie, Sókratés, Pandora a Elpis;
+- **Symboly a místa:** Aigis, Hekatin klíč, Trioditis, Fáros, Lété a Acherón;
+- **Slova, která přežila:** Pneuma, Aisthésis, Metron, Logos, Thermos, Kryptá, Hydór, Astron, Ergatés, Techné, Nomos, Kybernétés, Gymnasion, Bibliothéké. U nich je vždy uvedeno, co slovo znamenalo a kde ho najdeme dnes (pneumatika, estetika, kryptografie, ekonomie…).
+
+Každé heslo má krátkou souvislost s lodí („Na palubě Hekaté“) a hlavní antické prameny. Hesla na sebe odkazují a dají se vyhledávat. Kliknutím na řecký název systému v zadání úrovně (např. Φάρος) se otevře jeho heslo. Texty jsou v `js/library-data.js`.
 
 ### Cut scény
 

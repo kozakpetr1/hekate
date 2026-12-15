@@ -120,6 +120,9 @@
       onChange: () => { updateLogBadge(); HEKATE.Badges.check(); }
     });
     $("#btn-log").addEventListener("click", () => HEKATE.Logbook.open());
+    HEKATE.Library.init();
+    $("#btn-library").addEventListener("click", () => HEKATE.Library.open());
+    $("#level-greek").addEventListener("click", () => level && HEKATE.Library.openFor(HEKATE.roadmap[level.id - 1].key));
     HEKATE.Badges.init(S);
     $("#btn-badges").addEventListener("click", () => HEKATE.Badges.open());
     HEKATE.Sandbox.init({

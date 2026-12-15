@@ -44,6 +44,10 @@ js/
                       nové se ohlásí oznámením vlevo dole; okno se seznamem
   codeshare.js      – sdílení kódu: stažení .py (s hlavičkou v komentáři), kopírování do schránky
                       (se zálohou přes execCommand), výběr souboru .py; vše offline
+  library-data.js   – knihovna Bibliothéké: 36 hesel (Hekaté, bohové, bytosti, lidé, symboly, řecká slova),
+                      sys = systémy lodi, které na heslo odkazují
+  library.js        – okno knihovny (🏛) ve stylu deníku: oddíly, hledání, odkazy mezi hesly,
+                      openFor(klíč systému) pro klik na řecký název v zadání
   sphinx-data.js    – Sfinga: 13 okruhů úloh (quiz, fill, match, order, calc s generátorem čísel,
                       bug, write s testy proti vzorovému řešení, cipher, UML diagramy),
                       k nim se přidají otázky „Co se stane?“ z úrovní okruhu

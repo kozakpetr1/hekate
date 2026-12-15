@@ -73,6 +73,8 @@ HEKATE.Guide = (function () {
           Mise se odemykají opravou systémů. Až 3 hvězdy za misi.</p></div>
         <div><b>🧩 Sfinga</b><p>Hlavolamy na procvičení Pythonu: kvízy, doplňovačky, propojovačky, rozházené řádky kódu,
           hledání chyb, psaní vlastního kódu, šifry a UML diagramy tříd. Všechny okruhy jsou volné hned od začátku, Métis poradí.</p></div>
+        <div><b>🏛 Knihovna</b><p>Co znamenají řecká jména ve hře: Hekaté, Métis, Moiry, Chiméra i slova jako logos nebo kybernétés.
+          Heslo systému otevřeš i kliknutím na jeho řecký název v zadání.</p></div>
         <div><b>🧪 Pískoviště</b><p>Volný Python bez hodnocení. Vyzkoušej si cokoli, nebo si otevři ukázku k libovolnému pojmu.</p></div>
         <div><b>🏅 Odznaky</b><p>Za pokrok i za dobré návyky: oprava napoprvé, bez nápovědy, dobré dotazy na Métis, hádanky, mise…</p></div>
         <div><b>⌖ Mapa lodi</b><p>Celá loď s vyznačenými systémy. Najetím zjistíš, co který systém učí, kliknutím na něj přejdeš.</p></div>
@@ -90,7 +92,7 @@ HEKATE.Guide = (function () {
         <tr><td>Rychlý příkaz Pythonu</td><td>řádek <code>&gt;&gt;&gt;</code> pod terminálem</td></tr>
         <tr><td>Celá loď / jiný systém</td><td>⌖ Celá loď</td></tr>
         <tr><td>Zavřít okno, přeskočit scénu</td><td><kbd>Esc</kbd></td></tr>
-        <tr><td>Odznaky · pískoviště · simulátor · Sfinga · deník · zvuk · tento průvodce</td><td>🏅 🧪 🎮 🧩 📜 🔊 ❔ v horní liště</td></tr>
+        <tr><td>Odznaky · pískoviště · simulátor · Sfinga · deník · knihovna · zvuk · tento průvodce</td><td>🏅 🧪 🎮 🧩 📜 🏛 🔊 ❔ v horní liště</td></tr>
       </table>` },
 
     { id: "postup", t: "Uložení postupu", html: `
