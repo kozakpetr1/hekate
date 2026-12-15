@@ -56,6 +56,10 @@ HEKATE.Badges = (function () {
       desc: "Dokonči první misi v simulátoru štítu.", test: () => HEKATE.SimData.some(m => S.simStars(m.id) >= 1) },
     { id: "egida",    group: "skill", icon: "⬡", name: "Egida", greek: "Αἰγίς",
       desc: "Získej ve všech misích simulátoru tři hvězdy.", test: () => HEKATE.SimData.every(m => S.simStars(m.id) >= 3) },
+    { id: "sfinx",    group: "skill", icon: "✦", name: "Sfinžina hádanka", greek: "Σφίγξ",
+      desc: "Dokonči u Sfingy libovolný okruh aspoň na jednu hvězdu.", test: () => HEKATE.SphinxData.topics.concat([{ id: "mix" }]).some(t => S.sphinxStars(t.id) >= 1) },
+    { id: "oidipus",  group: "skill", icon: "✧", name: "Oidipús", greek: "Οἰδίπους",
+      desc: "Získej u Sfingy ve všech okruzích aspoň dvě hvězdy.", test: () => HEKATE.SphinxData.topics.every(t => S.sphinxStars(t.id) >= 2) },
     { id: "mnemosyne",group: "skill", icon: "⎘", name: "Mnémosyné", greek: "Μνημοσύνη",
       desc: "Ulož si postup do souboru přes „export“.", test: () => S.hasFlag("exported") }
   ];

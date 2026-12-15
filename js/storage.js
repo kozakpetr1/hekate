@@ -22,6 +22,7 @@ HEKATE.Save = (function () {
       sandbox: null,          // kód v pískovišti
       predict: {},            // { "level:otázka": true/false } první tip u „Co se stane?“
       sim: {},                // { [mise]: { stars, code } } simulátor štítu
+      sphinx: {},             // { [okruh]: nejlepší počet hvězd } hlavolamy Sfingy
       code: {}                // { [id]: rozepsaný kód }
     };
   }
@@ -101,6 +102,10 @@ HEKATE.Save = (function () {
     setSimStars(id, n) { data.sim = data.sim || {}; const m = data.sim[id] = data.sim[id] || {}; if (n > (m.stars || 0)) { m.stars = n; persist(); } },
     simCode(id) { return ((data.sim || {})[id] || {}).code; },
     setSimCode(id, code) { data.sim = data.sim || {}; (data.sim[id] = data.sim[id] || {}).code = code; persist(); },
+
+    /* Sfinga – hlavolamy */
+    sphinxStars(id) { return (data.sphinx || {})[id] || 0; },
+    setSphinxStars(id, n) { data.sphinx = data.sphinx || {}; if (n > (data.sphinx[id] || 0)) { data.sphinx[id] = n; persist(); } },
 
     getCode(id) { return data.code[id]; },
     setCode(id, code) { data.code[id] = code; persist(); },

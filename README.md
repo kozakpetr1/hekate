@@ -64,13 +64,14 @@ Pak otevři `http://localhost:8123`.
 | Odznaky | 🏅 v horní liště | |
 | Pískoviště (volný Python) | 🧪 v horní liště | `Ctrl+Enter` spustí, `Esc` zavře |
 | Simulátor štítu (mise navíc) | 🎮 v horní liště | `Ctrl+Enter` spustí průlet, `Esc` zavře |
+| Sfinga (hlavolamy na procvičení Pythonu) | 🧩 v horní liště | `Enter` zkontroluje odpověď, `Esc` zavře |
 | Skrýt / zobrazit panel se systémem | ▴ Skrýt | |
 
 U každého systému najdeš záložky **Hlášení závady**, **Kodex** (výklad učiva), **Úkol** a **Nápověda**. Nápovědy se odkrývají postupně a poslední z nich obsahuje řešení.
 
 ### Odznaky
 
-Za pokrok a dobré návyky získává kapitán **odznaky** (🏅 v horní liště, celkem 19). Jsou ve dvou skupinách:
+Za pokrok a dobré návyky získává kapitán **odznaky** (🏅 v horní liště, celkem 21). Jsou ve dvou skupinách:
 
 - **Cesta lodí:** milníky osnovy, například základy Pythonu, cykly, funkce, OOP a celá hra.
 - **Dovednosti a přístup:**
@@ -109,6 +110,32 @@ U úkolů se kopírování a stažení odemkne **až po opravě systému**, aby 
 | 6 · Mnoho tváří | 19 Chimaira | dědičnost, abstraktní třída, polymorfismus |
 
 Každý průlet má náhodná data, takže program musí fungovat obecně. Záznam pod animací ukazuje pro každé kolo data, rozhodnutí programu a výsledek; když šlo kolo zvládnout lépe, prozradí, který sektor byl lepší. Hodnocení je relativní: **3 hvězdy** znamenají, že líp to s danými asteroidy nešlo. Nejlepší výsledek a kód každé mise se ukládají s postupem.
+
+### Sfinga – hlavolamy
+
+**Sfinga** (🧩 v horní liště) je samostatná hra na procvičení Pythonu: kapitán se na lodi nudí a Métis mu chystá hlavolamy. Všech **13 okruhů je volných hned od začátku**, takže je můžou využít i žáci, kteří jen procvičují (třeba před maturitou), bez hraní úrovní.
+
+| Okruh | Témata |
+|---|---|
+| 1 · Výstup, proměnné a typy | `print()`, přiřazení, `int` / `float` / `str` / `bool` |
+| 2 · Operátory a výrazy | `//`, `%`, `**`, priorita |
+| 3 · Řetězce a f-stringy | indexy, řezy, metody, f-stringy |
+| 4 · Podmínky a logika | `if` / `elif` / `else`, `and` / `or` / `not` |
+| 5 · Seznamy | indexy, `append`, `sort`, `in` |
+| 6 · Cykly for a while | `range()`, střádač, `while`, `break` |
+| 7 · Funkce | parametry, výchozí hodnoty, `return` |
+| 8 · Slovníky | klíče, `get()`, `items()` |
+| 9 · Výjimky | `try` / `except` / `else` / `finally` |
+| 10 · Třídy a objekty | `__init__`, `self`, atributy, `@property` |
+| 11 · Dědičnost a polymorfismus | `super()`, ABC, magické metody |
+| 12 · Šifry a hádanky | obrácený text, Caesar, ROT13, `ord()` / `chr()`, řezy, palindrom |
+| 13 · UML diagramy tříd | atributy a metody, viditelnost, dědičnost, abstraktní třída, kompozice |
+
+Typy úloh: **kvíz**, **co dělá tento kód**, **co se stane** (otázky „Co se stane?“ z úrovní), **doplňovačka** (uzná i jiné řešení, které v Pythonu dá správný výstup), **propojovačka**, **seřaď řádky** (uzná i jiné pořadí se stejným výstupem), **co vypíše** s náhodnými čísly, kde správnou odpověď spočítá Python ve hře, **najdi chybu** (klikni na chybný řádek a oprav ho; oprava se ověří spuštěním), **napiš kód** (malý editor, kód se otestuje na několika vstupech a porovná se vzorovým řešením), **šifra** (hra vylosuje zprávu, zašifruje ji ukázaným kódem a hráč ji rozluští) a **UML diagram** (kvízy a doplňovačky nad diagramem tříd, který hra vykreslí). Okruh má 8 úloh, **smíšená výprava** 10 úloh napříč okruhy; výběr i pořadí se pokaždé zamíchají.
+
+Body: správně napoprvé 1, napodruhé ½. Hvězdy: ★ od 50 %, ★★ od 70 %, ★★★ od 90 %. **Métis** radí ve třech krocích (obecná rada, konkrétní rada, řešení); kdo si nechá poradit, získá nejvýš dvě hvězdy, ukázané řešení je bez bodu. Nejlepší výsledek okruhu se ukládá s postupem. Za Sfingu jsou dva odznaky: *Sfinžina hádanka* (první okruh) a *Oidipús* (všech 13 okruhů aspoň na ★★).
+
+Úlohy jsou v `js/sphinx-data.js`; všechny výstupy, doplnění a pořadí jsou ověřené spuštěním v Pythonu.
 
 ### Cut scény
 

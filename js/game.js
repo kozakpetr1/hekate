@@ -136,6 +136,11 @@
       onResult: () => HEKATE.Badges.check()
     });
     $("#btn-sim").addEventListener("click", () => HEKATE.Simulator.open());
+    HEKATE.Sphinx.init({
+      stars: id => S.sphinxStars(id), setStars: (id, n) => S.setSphinxStars(id, n),
+      onDone: () => HEKATE.Badges.check()
+    });
+    $("#btn-sphinx").addEventListener("click", () => HEKATE.Sphinx.open());
     HEKATE.Guide.init();
     $("#btn-guide").addEventListener("click", () => HEKATE.Guide.open());
     updateLogBadge();

@@ -40,10 +40,16 @@ js/
                       bubliny); přeskočení klik/mezerník/Esc; „hekate.cutscenes“ = automatické přehrávání
   guide.js          – průvodce „O hře“ (❔ v horní liště): příběh, cíl, jak opravit systém, Métis, co je na palubě,
                       ovládání a uložení postupu; kapitoly vlevo, obsah se posouvá
-  badges.js         – 19 odznaků (osnova + dovednosti); podmínky se počítají z uloženého postupu,
+  badges.js         – 21 odznaků (osnova + dovednosti); podmínky se počítají z uloženého postupu,
                       nové se ohlásí oznámením vlevo dole; okno se seznamem
   codeshare.js      – sdílení kódu: stažení .py (s hlavičkou v komentáři), kopírování do schránky
                       (se zálohou přes execCommand), výběr souboru .py; vše offline
+  sphinx-data.js    – Sfinga: 13 okruhů úloh (quiz, fill, match, order, calc s generátorem čísel,
+                      bug, write s testy proti vzorovému řešení, cipher, UML diagramy),
+                      k nim se přidají otázky „Co se stane?“ z úrovní okruhu
+  sphinx.js         – Sfinga (🧩): výběr pestré sady úloh, ovládání typů úloh, kontrola přes Pyodide
+                      (doplňovačka a pořadí uznají každé řešení se správným výstupem), kreslení UML do SVG, rady Métis ve 3 krocích,
+                      hvězdy do storage (sphinx)
   sandbox.js        – pískoviště: volný Python s vlastním editorem a terminálem, ukázky k osnově,
                       kód se ukládá do profilu (sandbox)
   simulator-data.js – 6 misí simulátoru štítu: zadání, výchozí kód, generátor kol (gen), referenční
