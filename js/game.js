@@ -121,6 +121,8 @@
     });
     $("#btn-log").addEventListener("click", () => HEKATE.Logbook.open());
     HEKATE.Library.init();
+    HEKATE.Result.init({ save: S, onResetProfile: resetProfile });
+    $("#btn-result").addEventListener("click", () => HEKATE.Result.open());
     $("#btn-library").addEventListener("click", () => HEKATE.Library.open());
     $("#level-greek").addEventListener("click", () => level && HEKATE.Library.openFor(HEKATE.roadmap[level.id - 1].key));
     HEKATE.Badges.init(S);

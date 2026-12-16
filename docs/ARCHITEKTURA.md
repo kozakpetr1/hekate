@@ -21,6 +21,7 @@ spustit-hru.bat     – spouštěč pro Windows (dvojklik)
 tools/server.ps1    – mini webserver na http://localhost:8123
 vendor/             – offline kopie: pyodide/, codemirror/, fonts/
 index.html
+vysledky.html       – výsledková listina soutěže pro učitele (sleduje sdílenou složku, CSV, tisk)
 css/style.css
 js/
   storage.js        – Save: profil, postup, koncepty kódu (localStorage)
@@ -44,6 +45,10 @@ js/
                       nové se ohlásí oznámením vlevo dole; okno se seznamem
   codeshare.js      – sdílení kódu: stažení .py (s hlavičkou v komentáři), kopírování do schránky
                       (se zálohou přes execCommand), výběr souboru .py; vše offline
+  result-code.js    – kód výsledku soutěže (sdílí hra i vysledky.html): vlastní SHA-256 + HMAC (funguje i ze
+                      souboru), JSON → base64url + podpis, výpočet bodů, kontroly smysluplnosti, findAll v textu
+  result.js         – okno 🏆 Výsledek do soutěže: jméno, příjmení, kód soutěže, rozpis bodů, uložení souboru
+                      přes showSaveFilePicker (jinak stažení), kopírování kódu, smazání profilu pro dalšího žáka
   library-data.js   – knihovna Bibliothéké: 36 hesel (Hekaté, bohové, bytosti, lidé, symboly, řecká slova),
                       sys = systémy lodi, které na heslo odkazují
   library.js        – okno knihovny (🏛) ve stylu deníku: oddíly, hledání, odkazy mezi hesly,

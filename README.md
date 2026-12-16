@@ -67,6 +67,7 @@ Pak otevři `http://localhost:8123`.
 | Simulátor štítu (mise navíc) | 🎮 v horní liště | `Ctrl+Enter` spustí průlet, `Esc` zavře |
 | Sfinga (hlavolamy na procvičení Pythonu) | 🧩 v horní liště | `Enter` zkontroluje odpověď, `Esc` zavře |
 | Skrýt / zobrazit panel se systémem | ▴ Skrýt | |
+| Poslat výsledek do soutěže | 🏆 v horní liště | `Esc` zavře |
 
 U každého systému najdeš záložky **Hlášení závady**, **Kodex** (výklad učiva), **Úkol** a **Nápověda**. Nápovědy se odkrývají postupně a poslední z nich obsahuje řešení.
 
@@ -175,6 +176,29 @@ Métis také zná **typické omyly** každého levelu, například `celkem = 0` 
 Při otevření neopraveného systému Métis občas nabídne hádanku **„Co se stane?“**: ukáže krátký kód k učivu levelu a hráč tipuje ze tří možností, co vypíše. Po tipu vysvětlí, proč to tak je. Hádanku si lze kdykoli vyžádat odkazem **Co se stane?** pod oknem Métis. Ke každému levelu jsou dvě hádanky a do odznaku se počítá jen první tip.
 
 Métis není skutečný jazykový model: běží offline a nic nikam neposílá.
+
+## Soutěž a výsledková listina
+
+Na projektový den mohou žáci soutěžit o nejlepší výsledek. Funguje to bez serveru, stačí sdílená síťová složka, do které mohou žáci ukládat a učitel ji číst.
+
+**Učitel:**
+1. Otevře výsledkovou listinu `vysledky.html` v Edge nebo Chrome: online na **https://kozakpetr1.github.io/hekate/vysledky.html**, nebo offline přes `spustit-hru.bat` na adrese `http://localhost:8123/vysledky.html`.
+2. Vyplní **kód soutěže**, například `ZEUS26`, a napíše ho žákům na tabuli. Listina přijme jen výsledky s tímto kódem.
+3. Klikne na **📁 Vybrat složku** a vybere sdílenou složku. Listina ji pak každých 5 s prochází a nové výsledky se objeví samy. Po znovuotevření listiny stačí potvrdit přístup tlačítkem **▶ Pokračovat ve sledování**.
+
+**Žák:** klikne na 🏆, vyplní jméno, příjmení a kód soutěže a klikne na **📤 Poslat výsledek**. Prohlížeč nabídne, kam soubor uložit, a žák vybere sdílenou složku. Edge i Chrome si složku napříště pamatují. Pak může profil smazat, aby další žák u stejného počítače začínal od nuly. Pokud prohlížeč ukládání do složky neumí, soubor skončí ve Stažených souborech a žák ho do složky přesune. Jako záloha slouží **⧉ Kopírovat kód**: kód pošle učiteli a ten ho vloží do listiny ručně.
+
+**Body:** opravený systém 100 b., −10 za každý další pokus (nejvýš −40), −15 za odhalenou nápovědu, vždy aspoň 30. Odznak +20, hvězda ze simulátoru nebo Sfingy +5. Pošle-li žák výsledek víckrát, platí ten nejlepší.
+
+**Listina dále umí:** pořadí se stejným místem při shodě bodů, export do Excelu (CSV), tisk, ruční vložení kódů a jednorázové načtení souborů pro prohlížeče, které neumějí sledovat složku. Data listiny se ukládají v prohlížeči učitele.
+
+**Ochrana:** kód je podepsaný (HMAC-SHA256), takže ručně upravený kód listina odmítne. Upozornění ⚠ dostane výsledek:
+- poslaný ze stejného profilu hry jako výsledek jiného žáka (pokračování v cizím postupu);
+- se shodným postupem jako jiný žák;
+- s postupem načteným ze souboru přes import;
+- s nesmyslnými hodnotami.
+
+Bez serveru nejde ochrana udělat stoprocentní: kdo umí číst JavaScript hry, může kód padělat. Na školní soutěž to stačí a podezřelý výsledek si lze nechat ukázat přímo ve hře.
 
 ## Pro vývojáře
 

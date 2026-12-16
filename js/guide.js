@@ -92,7 +92,7 @@ HEKATE.Guide = (function () {
         <tr><td>Rychlý příkaz Pythonu</td><td>řádek <code>&gt;&gt;&gt;</code> pod terminálem</td></tr>
         <tr><td>Celá loď / jiný systém</td><td>⌖ Celá loď</td></tr>
         <tr><td>Zavřít okno, přeskočit scénu</td><td><kbd>Esc</kbd></td></tr>
-        <tr><td>Odznaky · pískoviště · simulátor · Sfinga · deník · knihovna · zvuk · tento průvodce</td><td>🏅 🧪 🎮 🧩 📜 🏛 🔊 ❔ v horní liště</td></tr>
+        <tr><td>Odznaky · pískoviště · simulátor · Sfinga · deník · knihovna · výsledek do soutěže · zvuk · tento průvodce</td><td>🏅 🧪 🎮 🧩 📜 🏛 🏆 🔊 ❔ v horní liště</td></tr>
       </table>` },
 
     { id: "postup", t: "Uložení postupu", html: `

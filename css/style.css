@@ -1557,3 +1557,30 @@ select.sph-blank option { background: #120a24; }
   #screen-deck:not(.hidden) { display: flex; flex-direction: column; height: 100vh; min-height: 0; }
   #screen-deck .deck { flex: 1; min-height: 0; height: auto; }
 }
+
+
+/* =========================================================
+   VÝSLEDEK DO SOUTĚŽE (🏆)
+   ========================================================= */
+.result-card { width: min(520px, calc(100vw - 32px)); height: auto; max-height: calc(100vh - 40px); }
+.res-body { padding: 18px 22px 22px; overflow-y: auto; }
+.res-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.res-form label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.res-form label:last-child { grid-column: 1 / -1; }
+.res-form small { text-transform: none; letter-spacing: 0; }
+.res-form input { padding: 8px 10px; background: rgba(0,0,0,.35); border: 1px solid var(--line-strong); border-radius: 6px;
+  color: var(--text); font: inherit; font-size: 15px; outline: none; text-transform: none; letter-spacing: 0; }
+.res-form input:focus { border-color: var(--gold); }
+.res-score { width: 100%; border-collapse: collapse; margin: 18px 0 14px; font-size: 14px; }
+.res-score td { padding: 6px 4px; border-bottom: 1px solid var(--line); }
+.res-score td:nth-child(2) { color: var(--muted); text-align: right; white-space: nowrap; }
+.res-score td:nth-child(3) { text-align: right; width: 70px; font-family: var(--f-code); }
+.res-sub { font-size: 12.5px; color: var(--muted); padding-left: 12px; }
+.res-total td { border-bottom: 0; padding-top: 10px; font-family: var(--f-head); color: var(--gold-bright); font-size: 16px; }
+.res-total td:nth-child(3) { font-family: var(--f-head); width: auto; white-space: nowrap; }
+.res-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.res-msg { min-height: 1.4em; margin: 12px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.res-msg.ok { color: var(--ok); }
+.res-msg.err { color: var(--danger); }
+.res-after { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted); }
+.res-after p { margin: 0 0 8px; }
