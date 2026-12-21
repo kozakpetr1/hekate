@@ -1,2 +1,5 @@
 # lokální nastavení Claude Code – zůstává v projektu, ale nepatří do repozitáře
 .claude/
+
+# generátor seznamu žáků – jen lokálně, pracuje s osobními údaji
+generator-seznamu/
