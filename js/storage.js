@@ -23,13 +23,9 @@ HEKATE.Save = (function () {
       predict: {},            // { "level:otázka": true/false } první tip u „Co se stane?“
       sim: {},                // { [mise]: { stars, code } } simulátor štítu
       sphinx: {},             // { [okruh]: nejlepší počet hvězd } hlavolamy Sfingy
-      code: {},               // { [id]: rozepsaný kód }
-      pid: null,              // náhodný identifikátor profilu (soutěž: odhalí pokračování v cizím postupu)
-      contestant: null        // { first, last, contest } jméno žáka pro výsledkovou listinu
+      code: {}                // { [id]: rozepsaný kód }
     };
   }
-
-  const newPid = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), b => b.toString(16).padStart(2, "0")).join("");
 
   let data = load();
 
@@ -51,11 +47,7 @@ HEKATE.Save = (function () {
 
   return {
     get profile() { return data.profile; },
-    setProfile(name, avatar) { data.profile = { name, avatar }; if (!data.pid) data.pid = newPid(); persist(); },
-    get profileId() { if (!data.pid) { data.pid = newPid(); persist(); } return data.pid; },
-    get contestant() { return data.contestant; },
-    setContestant(c) { data.contestant = c; persist(); },
-    completedInfo(id) { return data.completed[id] || null; },
+    setProfile(name, avatar) { data.profile = { name, avatar }; persist(); },
 
     get current() { return data.current; },
     isCompleted(id) { return !!data.completed[id]; },
@@ -134,7 +126,6 @@ HEKATE.Save = (function () {
       const fresh = empty();
       for (const k of Object.keys(fresh)) if (k in obj) fresh[k] = obj[k];
       fresh.current = Math.max(1, parseInt(fresh.current, 10) || 1);
-      fresh.flags = Object.assign({}, fresh.flags, { imported: true });
       data = fresh;
       persist();
     }
